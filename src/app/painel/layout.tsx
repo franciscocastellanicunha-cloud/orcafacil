@@ -1,0 +1,24 @@
+import { sair } from "@/app/auth/actions";
+import { Logo } from "@/components/ui";
+import { AbasPainel } from "./abas";
+
+// Moldura das telas logadas: topo com logo, abas e botão de sair.
+export default function PainelLayout({ children }: LayoutProps<"/painel">) {
+  return (
+    <div className="min-h-full flex-1 bg-slate-100">
+      <header className="border-b border-slate-200 bg-white">
+        <div className="flex items-center justify-between px-4 py-3 sm:px-8">
+          <Logo />
+          <form action={sair}>
+            <button className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100">
+              Sair
+            </button>
+          </form>
+        </div>
+        <AbasPainel />
+      </header>
+
+      <main className="mx-auto max-w-3xl space-y-4 px-4 py-8">{children}</main>
+    </div>
+  );
+}
