@@ -5,16 +5,21 @@ import { usePathname } from "next/navigation";
 
 const ABAS = [
   { href: "/painel", rotulo: "Início" },
+  { href: "/painel/orcamentos", rotulo: "Orçamentos" },
   { href: "/painel/empresa", rotulo: "Dados da Empresa" },
 ] as const;
 
-export function AbasPainel() {
-  const pathname = usePathname();
+// "Início" só na própria página; as outras abas também nas subpáginas.
+function abaAtiva(href: string, pathname: string | null) {
+  if (!pathname) return false;
+  return href === "/painel" ? pathname === href : pathname === href || pathname.startsWith(href + "/");
+}
 
+function Abas({ pathname }: { pathname: string | null }) {
   return (
     <nav className="flex gap-1 overflow-x-auto px-2 sm:px-6" aria-label="Seções do painel">
       {ABAS.map(({ href, rotulo }) => {
-        const ativa = pathname === href;
+        const ativa = abaAtiva(href, pathname);
         return (
           <Link
             key={href}
@@ -32,4 +37,13 @@ export function AbasPainel() {
       })}
     </nav>
   );
+}
+
+export function AbasPainel() {
+  return <Abas pathname={usePathname()} />;
+}
+
+// Mostrada por um instante enquanto o endereço da página é lido (mesmas abas, sem destaque).
+export function AbasCarregando() {
+  return <Abas pathname={null} />;
 }

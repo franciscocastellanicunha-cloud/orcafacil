@@ -1,6 +1,7 @@
+import { Suspense } from "react";
 import { sair } from "@/app/auth/actions";
 import { Logo } from "@/components/ui";
-import { AbasPainel } from "./abas";
+import { AbasCarregando, AbasPainel } from "./abas";
 
 // Moldura das telas logadas: topo com logo, abas e botão de sair.
 export default function PainelLayout({ children }: LayoutProps<"/painel">) {
@@ -15,7 +16,9 @@ export default function PainelLayout({ children }: LayoutProps<"/painel">) {
             </button>
           </form>
         </div>
-        <AbasPainel />
+        <Suspense fallback={<AbasCarregando />}>
+          <AbasPainel />
+        </Suspense>
       </header>
 
       <main className="mx-auto max-w-3xl space-y-4 px-4 py-8">{children}</main>
