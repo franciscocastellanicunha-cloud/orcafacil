@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { CabecalhoEmpresa } from "@/components/cabecalho-empresa";
 import { buscarDadosEmpresa } from "@/lib/empresa";
 import { createClient } from "@/lib/supabase/server";
+import { CartaoHoje } from "./cartao-hoje";
 
 export const metadata = { title: "Painel | OrçaFácil" };
 
@@ -42,6 +43,8 @@ async function ConteudoPainel({ searchParams }: Pick<PageProps<"/painel">, "sear
       )}
 
       <h1 className="text-2xl font-bold text-slate-900">Olá, {nome}!</h1>
+
+      <CartaoHoje supabase={supabase} usuarioId={user.id} />
 
       <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
         <div className="mb-4 flex items-start justify-between gap-4">

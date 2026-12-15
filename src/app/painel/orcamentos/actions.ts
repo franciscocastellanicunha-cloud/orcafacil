@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { ehFaixaItem, type FaixaItem } from "@/lib/catalogo/faixas";
 import { soDigitos } from "@/lib/formatos";
 import { QUANTIDADE_MAX_MIL, VALOR_MAX_CENTAVOS, type ModoExibicao } from "@/lib/orcamento/calculos";
 import { PONTOS_DE_PARTIDA } from "@/lib/orcamento/pontos-de-partida";
@@ -43,6 +44,30 @@ export async function criarOrcamento(formData: FormData) {
   redirect(`/painel/orcamentos/${data.id}`);
 }
 
+// ---------- Excluir ----------
+
+// Apaga o orçamento e os itens dele (os itens saem junto, "on delete cascade").
+// A segurança do banco só deixa apagar os orçamentos do próprio usuário.
+export async function excluirOrcamento(id: string): Promise<{ ok: boolean; mensagem?: string }> {
+  if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) return { ok: false, mensagem: "Orçamento inválido." };
+  const { supabase, user } = await usuarioLogado();
+  if (!user) return { ok: false, mensagem: "Sua sessão expirou. Entre de novo." };
+
+  const { error, count } = await supabase
+    .from("orcamentos")
+    .delete({ count: "exact" })
+    .eq("id", id)
+    .eq("usuario_id", user.id);
+
+  if (error || count === 0) {
+    if (error) console.error("Erro ao excluir orçamento:", error);
+    return { ok: false, mensagem: "Não foi possível excluir o orçamento." };
+  }
+
+  revalidatePath("/painel/orcamentos", "layout");
+  return { ok: true };
+}
+
 // ---------- Salvar (editor) ----------
 
 export type DadosParaSalvar = {
@@ -53,7 +78,14 @@ export type DadosParaSalvar = {
   modo: ModoExibicao;
   valorFechadoCentavos: number | null;
   unidadePadrao: ValorUnidade | null;
-  itens: { descricao: string; quantidadeMil: number; unidade: string; valorUnitarioCentavos: number | null }[];
+  itens: {
+    descricao: string;
+    quantidadeMil: number;
+    unidade: string;
+    valorUnitarioCentavos: number | null;
+    servicoId: string | null; // uso interno: serviço do catálogo
+    faixa: FaixaItem | null; // uso interno: faixa usada
+  }[];
 };
 
 export type ResultadoSalvar =
@@ -83,6 +115,10 @@ function conferir(d: DadosParaSalvar): string | null {
     if (i.valorUnitarioCentavos !== null && !inteiroEntre(i.valorUnitarioCentavos, 0, VALOR_MAX_CENTAVOS)) {
       return "Valor de item inválido.";
     }
+    if (i.servicoId !== null && (typeof i.servicoId !== "string" || !/^[0-9a-f-]{36}$/i.test(i.servicoId))) {
+      return "Serviço de item inválido.";
+    }
+    if (i.faixa !== null && !ehFaixaItem(i.faixa)) return "Faixa de item inválida.";
   }
   return null;
 }
@@ -122,6 +158,8 @@ export async function salvarOrcamento(id: string, d: DadosParaSalvar): Promise<R
       quantidade: (i.quantidadeMil / 1000).toFixed(3), // texto exato, sem float no banco
       unidade: i.unidade,
       valor_unitario_centavos: i.valorUnitarioCentavos,
+      servico_id: i.servicoId,
+      faixa: i.servicoId ? i.faixa : null,
     })),
   });
 

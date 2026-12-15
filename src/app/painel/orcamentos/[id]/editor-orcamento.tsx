@@ -1,8 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { CampoData } from "@/components/campo-data";
 import { useState, useTransition } from "react";
+import { BotoesFaixa } from "@/components/botoes-faixa";
 import { Aviso } from "@/components/ui";
+import type { ServicoCatalogo } from "@/lib/catalogo/dados";
+import { faixaDoValor, type Faixa } from "@/lib/catalogo/faixas";
 import { mascararTelefone } from "@/lib/formatos";
 import {
   diferencaValorFechado,
@@ -22,7 +26,8 @@ import { salvarOrcamento, type DadosParaSalvar, type ResultadoSalvar } from "../
 import { SeloStatus } from "../selo-status";
 import { FormItem } from "./form-item";
 
-type ItemTela = ItemOrcamento & { chave: string };
+// perguntouPreco: a pergunta "usar como seu preço?" já foi feita nesta linha (no máximo uma vez).
+type ItemTela = ItemOrcamento & { chave: string; perguntouPreco: boolean };
 
 const novaChave = () => crypto.randomUUID();
 
@@ -32,7 +37,7 @@ const inputBase =
 const botaoAcao =
   "flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2 text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-30";
 
-export function EditorOrcamento({ orcamento }: { orcamento: Orcamento }) {
+export function EditorOrcamento({ orcamento, catalogo }: { orcamento: Orcamento; catalogo: ServicoCatalogo[] }) {
   const [clienteNome, setClienteNome] = useState(orcamento.clienteNome);
   const [clienteTelefone, setClienteTelefone] = useState(mascararTelefone(orcamento.clienteTelefone));
   const [data, setData] = useState(orcamento.data);
@@ -41,7 +46,7 @@ export function EditorOrcamento({ orcamento }: { orcamento: Orcamento }) {
   const [valorFechadoTexto, setValorFechadoTexto] = useState(
     orcamento.valorFechadoCentavos === null ? "" : dinheiroParaCampo(orcamento.valorFechadoCentavos),
   );
-  const [itens, setItens] = useState<ItemTela[]>(() => orcamento.itens.map((i) => ({ ...i, chave: novaChave() })));
+  const [itens, setItens] = useState<ItemTela[]>(() => orcamento.itens.map((i) => ({ ...i, chave: novaChave(), perguntouPreco: false })));
   const [editando, setEditando] = useState<string | null>(null); // chave do item, ou "novo"
   // Unidade sugerida para o próximo item: a padrão do orçamento, depois a do último item adicionado.
   const [ultimaUnidade, setUltimaUnidade] = useState<string>(orcamento.unidadePadrao ?? UNIDADE_PADRAO);
@@ -74,6 +79,8 @@ export function EditorOrcamento({ orcamento }: { orcamento: Orcamento }) {
         quantidadeMil: i.quantidadeMil,
         unidade: i.unidade,
         valorUnitarioCentavos: i.valorUnitarioCentavos,
+        servicoId: i.servicoId,
+        faixa: i.faixa,
       })),
     };
   }
@@ -104,9 +111,9 @@ export function EditorOrcamento({ orcamento }: { orcamento: Orcamento }) {
     setResultado(null); // os erros apontam para posições que podem ter mudado
   }
 
-  function salvarItem(item: ItemOrcamento) {
-    if (editando === "novo") mudarItens([...itens, { ...item, chave: novaChave() }]);
-    else mudarItens(itens.map((i) => (i.chave === editando ? { ...item, chave: i.chave } : i)));
+  function salvarItem(item: ItemOrcamento, perguntouPreco: boolean) {
+    if (editando === "novo") mudarItens([...itens, { ...item, chave: novaChave(), perguntouPreco }]);
+    else mudarItens(itens.map((i) => (i.chave === editando ? { ...item, chave: i.chave, perguntouPreco } : i)));
     setUltimaUnidade(item.unidade);
     setEditando(null);
   }
@@ -115,6 +122,11 @@ export function EditorOrcamento({ orcamento }: { orcamento: Orcamento }) {
     const novos = [...itens];
     [novos[pos], novos[pos + direcao]] = [novos[pos + direcao], novos[pos]];
     mudarItens(novos);
+  }
+
+  // Toque em Simples/Médio/Complexo direto na lista: troca o valor e recalcula na hora.
+  function trocarFaixa(pos: number, faixa: Faixa, valor: number) {
+    mudarItens(itens.map((i, p) => (p === pos ? { ...i, valorUnitarioCentavos: valor, faixa } : i)));
   }
 
   function duplicar(pos: number) {
@@ -143,16 +155,24 @@ export function EditorOrcamento({ orcamento }: { orcamento: Orcamento }) {
             Orçamento <SeloStatus status={status} />
           </h1>
         </div>
-        {pendente ? (
-          <span className="text-sm text-slate-500">Salve para ver como o cliente vê</span>
-        ) : (
+        <div className="flex flex-wrap gap-2">
           <Link
-            href={`/painel/orcamentos/${orcamento.id}/previa`}
+            href={`/painel/agenda/novo?orcamento=${orcamento.id}`}
             className="flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
-            👁 Ver como o cliente vê
+            📅 Agendar serviço
           </Link>
-        )}
+          {pendente ? (
+            <span className="self-center text-sm text-slate-500">Salve para ver como o cliente vê</span>
+          ) : (
+            <Link
+              href={`/painel/orcamentos/${orcamento.id}/previa`}
+              className="flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              👁 Ver como o cliente vê
+            </Link>
+          )}
+        </div>
       </div>
 
       {/* Cliente */}
@@ -176,7 +196,7 @@ export function EditorOrcamento({ orcamento }: { orcamento: Orcamento }) {
           </label>
           <label className="block">
             <span className="mb-1 block text-sm font-medium text-slate-700">Data</span>
-            <input type="date" value={data} onChange={(e) => e.target.value && setData(e.target.value)} className={inputBase} />
+            <CampoData value={data} onChange={(v) => v && setData(v)} className={inputBase} />
           </label>
         </div>
       </section>
@@ -263,6 +283,7 @@ export function EditorOrcamento({ orcamento }: { orcamento: Orcamento }) {
             const u = unidade(item.unidade);
             const sub = subtotalItem(item);
             const erro = errosItens[pos];
+            const servico = item.servicoId ? catalogo.find((s) => s.id === item.servicoId) : undefined;
             return (
               <li
                 key={item.chave}
@@ -271,8 +292,10 @@ export function EditorOrcamento({ orcamento }: { orcamento: Orcamento }) {
                 {editando === item.chave ? (
                   <FormItem
                     inicial={item}
+                    jaPerguntouInicial={item.perguntouPreco}
                     unidadeSugerida={item.unidade}
                     modo={modo}
+                    catalogo={catalogo}
                     onSalvar={salvarItem}
                     onCancelar={() => setEditando(null)}
                   />
@@ -294,6 +317,20 @@ export function EditorOrcamento({ orcamento }: { orcamento: Orcamento }) {
                       </div>
                       <p className="shrink-0 font-semibold text-slate-900">{sub === null ? "—" : formatarDinheiro(sub)}</p>
                     </div>
+                    {servico && (
+                      <div className="mt-2">
+                        <BotoesFaixa
+                          precos={servico.precos}
+                          selecionada={faixaDoValor(
+                            servico.precos,
+                            item.valorUnitarioCentavos,
+                            item.faixa && item.faixa !== "personalizado" ? item.faixa : null,
+                          )}
+                          quando={servico.quando}
+                          onEscolher={(f) => trocarFaixa(pos, f, servico.precos[f])}
+                        />
+                      </div>
+                    )}
                     <div className="mt-1 flex flex-wrap justify-end gap-1 border-t border-slate-100 pt-1">
                       <button type="button" className={botaoAcao} onClick={() => mover(pos, -1)} disabled={pos === 0} aria-label="Subir">
                         ↑
@@ -326,7 +363,7 @@ export function EditorOrcamento({ orcamento }: { orcamento: Orcamento }) {
 
         {editando === "novo" ? (
           <div className="rounded-xl bg-white p-4 shadow-sm ring-2 ring-blue-600">
-            <FormItem unidadeSugerida={ultimaUnidade} modo={modo} onSalvar={salvarItem} onCancelar={() => setEditando(null)} />
+            <FormItem unidadeSugerida={ultimaUnidade} modo={modo} catalogo={catalogo} onSalvar={salvarItem} onCancelar={() => setEditando(null)} />
           </div>
         ) : (
           <button

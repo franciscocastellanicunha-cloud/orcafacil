@@ -1,8 +1,7 @@
 // O que o CLIENTE pode ver de um orçamento.
 // No modo valor fechado, os preços dos itens nem entram neste objeto,
 // então a tela do cliente (e, no futuro, o PDF e o link) não tem como mostrá-los.
-import { quantidadeComUnidade, subtotalItem, totalCliente, type ModoExibicao } from "./calculos.ts";
-import type { ItemOrcamento } from "./dados.ts";
+import { quantidadeComUnidade, subtotalItem, totalCliente, type ItemCalculo, type ModoExibicao } from "./calculos.ts";
 import { unidade } from "./unidades.ts";
 
 export type LinhaCliente = {
@@ -22,7 +21,7 @@ export type VisaoCliente = {
 export function visaoCliente(orc: {
   modo: ModoExibicao;
   valorFechadoCentavos: number | null;
-  itens: ItemOrcamento[];
+  itens: (ItemCalculo & { descricao: string; unidade: string })[];
 }): VisaoCliente {
   const linhas = orc.itens.map((item): LinhaCliente => {
     const base = {

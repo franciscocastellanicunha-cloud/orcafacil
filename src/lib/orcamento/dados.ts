@@ -3,6 +3,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ModoExibicao } from "./calculos.ts";
 import type { StatusOrcamento } from "./regras.ts";
+import { ehFaixaItem, type FaixaItem } from "../catalogo/faixas.ts";
 import { ehUnidade, type ValorUnidade } from "./unidades.ts";
 
 export type ItemOrcamento = {
@@ -10,6 +11,9 @@ export type ItemOrcamento = {
   quantidadeMil: number;
   unidade: string;
   valorUnitarioCentavos: number | null;
+  // Uso interno (o cliente não vê): serviço do catálogo e faixa usada.
+  servicoId: string | null;
+  faixa: FaixaItem | null;
 };
 
 export type Orcamento = {
@@ -30,6 +34,8 @@ type LinhaItem = {
   quantidade: number | string;
   unidade: string;
   valor_unitario_centavos: number | string | null;
+  servico_id: string | null;
+  faixa: string | null;
 };
 
 type LinhaOrcamento = {
@@ -46,7 +52,7 @@ type LinhaOrcamento = {
 
 const COLUNAS =
   "id, cliente_nome, cliente_telefone, data, status, modo_exibicao, valor_fechado_centavos, unidade_padrao, " +
-  "orcamento_itens(ordem, descricao, quantidade, unidade, valor_unitario_centavos)";
+  "orcamento_itens(ordem, descricao, quantidade, unidade, valor_unitario_centavos, servico_id, faixa)";
 
 function centavos(v: number | string | null) {
   return v === null ? null : Number(v);
@@ -60,6 +66,8 @@ function converter(l: LinhaOrcamento): Orcamento {
       quantidadeMil: Math.round(Number(i.quantidade) * 1000), // numeric(12,3) -> milésimos
       unidade: i.unidade,
       valorUnitarioCentavos: centavos(i.valor_unitario_centavos),
+      servicoId: i.servico_id ?? null,
+      faixa: ehFaixaItem(i.faixa) ? i.faixa : null,
     }));
 
   return {

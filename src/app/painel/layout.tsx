@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { sair } from "@/app/auth/actions";
 import { Logo } from "@/components/ui";
+import { VigiaLembretes } from "@/components/vigia-lembretes";
 import { AbasCarregando, AbasPainel } from "./abas";
 
 // Moldura das telas logadas: topo com logo, abas e botão de sair.
@@ -21,6 +22,7 @@ export default function PainelLayout({ children }: LayoutProps<"/painel">) {
         </Suspense>
       </header>
 
+      <VigiaLembretes />
       <main className="mx-auto max-w-3xl space-y-4 px-4 py-8">{children}</main>
     </div>
   );

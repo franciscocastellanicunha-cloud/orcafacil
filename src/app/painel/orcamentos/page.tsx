@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { formatarDinheiro, totalCliente } from "@/lib/orcamento/calculos";
 import { formatarData, listarOrcamentos } from "@/lib/orcamento/dados";
 import { createClient } from "@/lib/supabase/server";
+import { BotaoExcluirOrcamento } from "./botao-excluir";
 import { SeloStatus } from "./selo-status";
 
 export const metadata = { title: "Orçamentos | OrçaFácil" };
@@ -63,10 +64,10 @@ async function Lista() {
   return (
     <ul className="space-y-2">
       {orcamentos.map((o) => (
-        <li key={o.id}>
+        <li key={o.id} className="flex items-center gap-1 rounded-xl bg-white pr-1 shadow-sm ring-1 ring-slate-200 transition hover:ring-blue-300">
           <Link
             href={`/painel/orcamentos/${o.id}`}
-            className="flex items-center justify-between gap-3 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 transition hover:ring-blue-300"
+            className="flex min-w-0 flex-1 items-center justify-between gap-3 p-4"
           >
             <div className="min-w-0">
               <p className="truncate font-semibold text-slate-900">{o.clienteNome || "Cliente sem nome"}</p>
@@ -82,6 +83,7 @@ async function Lista() {
               <SeloStatus status={o.status} />
             </div>
           </Link>
+          <BotaoExcluirOrcamento id={o.id} nome={o.clienteNome || "Cliente sem nome"} />
         </li>
       ))}
     </ul>
