@@ -315,7 +315,7 @@ function NovoServicoForm({ onFechar }: { onFechar: (r?: Resultado) => void }) {
       <div>
         <span className="mb-1 block text-sm font-medium text-slate-700">Cobrar por</span>
         <div className="flex flex-wrap gap-2">
-          {UNIDADES.map((x) => (
+          {UNIDADES.filter((x) => !x.soMaterial).map((x) => (
             <button
               key={x.valor}
               type="button"

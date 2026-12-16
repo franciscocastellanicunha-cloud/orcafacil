@@ -24,6 +24,7 @@ import {
 import type { ItemOrcamento } from "@/lib/orcamento/dados";
 import { validarItem } from "@/lib/orcamento/regras";
 import { UNIDADES, unidade } from "@/lib/orcamento/unidades";
+import { dataDoPreco, type PrecoLembrado } from "@/lib/materiais/materiais";
 import { salvarPrecoFaixa } from "../../servicos/actions";
 
 const estiloInput =
@@ -42,10 +43,12 @@ export function FormItem({
   unidadeSugerida,
   modo,
   catalogo,
+  precoLembrado,
   onSalvar,
   onCancelar,
 }: {
   inicial?: ItemOrcamento;
+  precoLembrado?: PrecoLembrado; // material: último preço usado
   jaPerguntouInicial?: boolean;
   unidadeSugerida: string;
   modo: ModoExibicao;
@@ -53,6 +56,7 @@ export function FormItem({
   onSalvar: (item: ItemOrcamento, jaPerguntouPreco: boolean) => void;
   onCancelar: () => void;
 }) {
+  const ehMaterial = !!inicial?.material;
   const [descricao, setDescricao] = useState(inicial?.descricao ?? "");
   const [qtdTexto, setQtdTexto] = useState(inicial ? formatarNumero(inicial.quantidadeMil, { agrupado: false }) : "1");
   const [valorUnidade, setValorUnidade] = useState(unidade(inicial?.unidade ?? unidadeSugerida).valor as string);
@@ -172,6 +176,7 @@ export function FormItem({
         valorUnitarioCentavos: lv.valor,
         servicoId,
         faixa: faixaSalva ?? faixaParaGravar(precos, lv.valor, ultimaFaixa),
+        material: inicial?.material ?? null,
       },
       perguntou,
     );
@@ -209,7 +214,9 @@ export function FormItem({
     concluir(jaPerguntou);
   }
 
-  const visiveis = UNIDADES.filter((x) => x.principal || maisOpcoes || x.valor === valorUnidade);
+  const visiveis = UNIDADES.filter(
+    (x) => x.valor === valorUnidade || (!x.soMaterial && (x.principal || maisOpcoes)) || (ehMaterial && x.soMaterial),
+  );
   const grupos = agruparPorCategoria(catalogo, busca);
 
   // ---------- Etapa 1: escolher o serviço na lista ----------
@@ -297,7 +304,7 @@ export function FormItem({
         // Serviço fora da lista: o eletricista digita o nome.
         <div>
           <label className="block">
-            <span className="mb-1 block text-sm font-medium text-slate-700">Nome do serviço</span>
+            <span className="mb-1 block text-sm font-medium text-slate-700">{ehMaterial ? "Nome do material" : "Nome do serviço"}</span>
             <input
               value={descricao}
               onChange={(e) => setDescricao(e.target.value)}
@@ -307,7 +314,7 @@ export function FormItem({
             />
             {tentou && erros.descricao && <span className="mt-1 block text-xs text-red-700">{erros.descricao}</span>}
           </label>
-          {catalogo.length > 0 && (
+          {catalogo.length > 0 && !ehMaterial && (
             <button
               type="button"
               onClick={() => setEtapa("lista")}
@@ -393,6 +400,11 @@ export function FormItem({
             />
           </div>
           {tentou && erros.valor && <span className="mt-1 block text-xs text-red-700">{erros.valor}</span>}
+          {precoLembrado && (
+            <span className="mt-1 block text-xs text-slate-500">
+              Último preço usado: {formatarDinheiro(precoLembrado.precoCentavos)} em {dataDoPreco(precoLembrado.atualizadoEm)}
+            </span>
+          )}
         </label>
       </div>
 

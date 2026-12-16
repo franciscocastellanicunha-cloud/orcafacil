@@ -8,6 +8,7 @@ const ABAS = [
   { href: "/painel/agenda", rotulo: "Agenda" },
   { href: "/painel/orcamentos", rotulo: "Orçamentos" },
   { href: "/painel/servicos", rotulo: "Serviços" },
+  { href: "/painel/precos", rotulo: "Meus preços" },
   { href: "/painel/empresa", rotulo: "Dados da Empresa" },
 ] as const;
 

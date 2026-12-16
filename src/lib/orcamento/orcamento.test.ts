@@ -102,7 +102,7 @@ describe("decimal por unidade", () => {
   });
 
   it("todas as unidades têm os campos do arquivo central", () => {
-    assert.equal(UNIDADES.length, 9);
+    assert.equal(UNIDADES.length, 11);
     for (const u of UNIDADES) assert.ok(u.rotulo && u.abrev && u.singular && u.plural && u.icone, u.valor);
   });
 });

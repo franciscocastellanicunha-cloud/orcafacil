@@ -5,6 +5,7 @@ import { CATEGORIAS, ehFaixa, resolverPrecos, type Faixa, type PrecosFaixas } fr
 
 export type ServicoCatalogo = {
   id: string;
+  chave: string | null; // identificador fixo dos serviços de referência (liga aos materiais sugeridos)
   categoria: string;
   nome: string;
   unidade: string;
@@ -19,6 +20,7 @@ export type ServicoCatalogo = {
 type LinhaServico = {
   id: string;
   usuario_id: string | null;
+  chave: string | null;
   categoria: string;
   nome: string;
   unidade: string;
@@ -40,7 +42,7 @@ export async function listarCatalogo(supabase: SupabaseClient, usuarioId: string
     supabase
       .from("servicos")
       .select(
-        "id, usuario_id, categoria, nome, unidade, preco_simples_centavos, preco_medio_centavos, preco_complexo_centavos, quando_simples, quando_medio, quando_complexo",
+        "id, usuario_id, chave, categoria, nome, unidade, preco_simples_centavos, preco_medio_centavos, preco_complexo_centavos, quando_simples, quando_medio, quando_complexo",
       )
       .or(`usuario_id.is.null,usuario_id.eq.${usuarioId}`),
     supabase.from("servico_precos").select("servico_id, faixa, valor_centavos").eq("usuario_id", usuarioId),
@@ -71,6 +73,7 @@ export async function listarCatalogo(supabase: SupabaseClient, usuarioId: string
       const r = resolverPrecos(referencia, proprio ? {} : personalizados.get(s.id) ?? {});
       return {
         id: s.id,
+        chave: s.chave,
         categoria: s.categoria,
         nome: s.nome,
         unidade: s.unidade,

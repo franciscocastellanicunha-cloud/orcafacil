@@ -22,12 +22,18 @@ import {
 import type { ItemOrcamento, Orcamento } from "@/lib/orcamento/dados";
 import type { StatusOrcamento } from "@/lib/orcamento/regras";
 import { UNIDADE_PADRAO, unidade } from "@/lib/orcamento/unidades";
+import { chaveMaterial, sugestoesDoServico, type PrecoLembrado } from "@/lib/materiais/materiais";
 import { salvarOrcamento, type DadosParaSalvar, type ResultadoSalvar } from "../actions";
 import { SeloStatus } from "../selo-status";
 import { FormItem } from "./form-item";
+import { PainelMateriais } from "./painel-materiais";
 
 // perguntouPreco: a pergunta "usar como seu preço?" já foi feita nesta linha (no máximo uma vez).
-type ItemTela = ItemOrcamento & { chave: string; perguntouPreco: boolean };
+// precoCarregado: preço do item quando foi salvo pela última vez (undefined = item novo).
+//   Serve para lembrar o preço do material só quando ele foi digitado/alterado agora.
+type ItemTela = ItemOrcamento & { chave: string; perguntouPreco: boolean; precoCarregado?: number | null };
+
+const lembrarPreco = (i: ItemTela) => i.material !== null && i.precoCarregado !== i.valorUnitarioCentavos;
 
 const novaChave = () => crypto.randomUUID();
 
@@ -37,7 +43,15 @@ const inputBase =
 const botaoAcao =
   "flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2 text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-30";
 
-export function EditorOrcamento({ orcamento, catalogo }: { orcamento: Orcamento; catalogo: ServicoCatalogo[] }) {
+export function EditorOrcamento({
+  orcamento,
+  catalogo,
+  precosMateriais,
+}: {
+  orcamento: Orcamento;
+  catalogo: ServicoCatalogo[];
+  precosMateriais: Record<string, PrecoLembrado>;
+}) {
   const [clienteNome, setClienteNome] = useState(orcamento.clienteNome);
   const [clienteTelefone, setClienteTelefone] = useState(mascararTelefone(orcamento.clienteTelefone));
   const [data, setData] = useState(orcamento.data);
@@ -46,7 +60,12 @@ export function EditorOrcamento({ orcamento, catalogo }: { orcamento: Orcamento;
   const [valorFechadoTexto, setValorFechadoTexto] = useState(
     orcamento.valorFechadoCentavos === null ? "" : dinheiroParaCampo(orcamento.valorFechadoCentavos),
   );
-  const [itens, setItens] = useState<ItemTela[]>(() => orcamento.itens.map((i) => ({ ...i, chave: novaChave(), perguntouPreco: false })));
+  const [itens, setItens] = useState<ItemTela[]>(() =>
+    orcamento.itens.map((i) => ({ ...i, chave: novaChave(), perguntouPreco: false, precoCarregado: i.valorUnitarioCentavos })),
+  );
+  // Painéis de materiais sugeridos abertos (chave do item de serviço) e o de material avulso.
+  const [abertos, setAbertos] = useState<Set<string>>(new Set());
+  const [materialAvulso, setMaterialAvulso] = useState(false);
   const [editando, setEditando] = useState<string | null>(null); // chave do item, ou "novo"
   // Unidade sugerida para o próximo item: a padrão do orçamento, depois a do último item adicionado.
   const [ultimaUnidade, setUltimaUnidade] = useState<string>(orcamento.unidadePadrao ?? UNIDADE_PADRAO);
@@ -65,7 +84,7 @@ export function EditorOrcamento({ orcamento, catalogo }: { orcamento: Orcamento;
   const total = totalCliente(modo, valorFechadoCentavos, itens);
   const diferenca = diferencaValorFechado(modo, valorFechadoCentavos, itens);
 
-  function montar(statusAlvo: StatusOrcamento): DadosParaSalvar {
+  function montar(statusAlvo: StatusOrcamento, comLembrar = true): DadosParaSalvar {
     return {
       clienteNome,
       clienteTelefone,
@@ -81,13 +100,15 @@ export function EditorOrcamento({ orcamento, catalogo }: { orcamento: Orcamento;
         valorUnitarioCentavos: i.valorUnitarioCentavos,
         servicoId: i.servicoId,
         faixa: i.faixa,
+        material: i.material,
+        lembrarPreco: comLembrar && lembrarPreco(i),
       })),
     };
   }
 
   // Compara com o que foi salvo por último para saber se há alteração pendente.
-  const [salvoJson, setSalvoJson] = useState(() => JSON.stringify(montar(orcamento.status)));
-  const pendente = JSON.stringify(montar(status)) !== salvoJson;
+  const [salvoJson, setSalvoJson] = useState(() => JSON.stringify(montar(orcamento.status, false)));
+  const pendente = JSON.stringify(montar(status, false)) !== salvoJson;
 
   function salvar(statusAlvo: StatusOrcamento) {
     if (erroFechado) {
@@ -100,7 +121,9 @@ export function EditorOrcamento({ orcamento, catalogo }: { orcamento: Orcamento;
       setResultado(r);
       if (r.ok) {
         setStatus(statusAlvo);
-        setSalvoJson(JSON.stringify(dados));
+        setSalvoJson(JSON.stringify({ ...dados, itens: dados.itens.map((i) => ({ ...i, lembrarPreco: false })) }));
+        // Preços salvos: a partir de agora, só uma nova alteração atualiza o preço lembrado.
+        setItens((atuais) => atuais.map((i) => ({ ...i, precoCarregado: i.valorUnitarioCentavos })));
       }
     });
   }
@@ -112,11 +135,45 @@ export function EditorOrcamento({ orcamento, catalogo }: { orcamento: Orcamento;
   }
 
   function salvarItem(item: ItemOrcamento, perguntouPreco: boolean) {
-    if (editando === "novo") mudarItens([...itens, { ...item, chave: novaChave(), perguntouPreco }]);
-    else mudarItens(itens.map((i) => (i.chave === editando ? { ...item, chave: i.chave, perguntouPreco } : i)));
-    setUltimaUnidade(item.unidade);
+    // Material renomeado: o preço lembrado passa a ser o do nome novo.
+    const ajustado = item.material ? { ...item, material: chaveMaterial(item.descricao) } : item;
+    if (editando === "novo") {
+      const chave = novaChave();
+      mudarItens([...itens, { ...ajustado, chave, perguntouPreco }]);
+      // Serviço novo com materiais sugeridos: já abre a lista de sugestões.
+      const s = item.servicoId ? catalogo.find((c) => c.id === item.servicoId) : undefined;
+      if (sugestoesDoServico(s?.chave)?.materiais.length) setAbertos(new Set(abertos).add(chave));
+    } else {
+      mudarItens(
+        itens.map((i) => (i.chave === editando ? { ...ajustado, chave: i.chave, perguntouPreco, precoCarregado: i.precoCarregado } : i)),
+      );
+    }
+    if (!item.material) setUltimaUnidade(item.unidade);
     setEditando(null);
   }
+
+  function alternarPainel(chave: string, abrir: boolean) {
+    const novo = new Set(abertos);
+    if (abrir) novo.add(chave);
+    else novo.delete(chave);
+    setAbertos(novo);
+  }
+
+  // Materiais escolhidos entram logo depois do serviço (e dos materiais que já estão abaixo dele).
+  function adicionarMateriais(chaveServico: string | null, novos: ItemOrcamento[]) {
+    const linhas: ItemTela[] = novos.map((n) => ({ ...n, chave: novaChave(), perguntouPreco: false }));
+    let pos = itens.length;
+    if (chaveServico) {
+      pos = itens.findIndex((i) => i.chave === chaveServico) + 1;
+      while (pos < itens.length && itens[pos].material) pos++;
+      alternarPainel(chaveServico, false);
+    } else {
+      setMaterialAvulso(false);
+    }
+    mudarItens([...itens.slice(0, pos), ...linhas, ...itens.slice(pos)]);
+  }
+
+  const materiaisNoOrcamento = new Set(itens.flatMap((i) => (i.material ? [i.material] : [])));
 
   function mover(pos: number, direcao: -1 | 1) {
     const novos = [...itens];
@@ -284,6 +341,8 @@ export function EditorOrcamento({ orcamento, catalogo }: { orcamento: Orcamento;
             const sub = subtotalItem(item);
             const erro = errosItens[pos];
             const servico = item.servicoId ? catalogo.find((s) => s.id === item.servicoId) : undefined;
+            const sugestoes = sugestoesDoServico(servico?.chave);
+            const painelAberto = abertos.has(item.chave);
             return (
               <li
                 key={item.chave}
@@ -296,6 +355,7 @@ export function EditorOrcamento({ orcamento, catalogo }: { orcamento: Orcamento;
                     unidadeSugerida={item.unidade}
                     modo={modo}
                     catalogo={catalogo}
+                    precoLembrado={item.material ? precosMateriais[item.material] : undefined}
                     onSalvar={salvarItem}
                     onCancelar={() => setEditando(null)}
                   />
@@ -306,7 +366,14 @@ export function EditorOrcamento({ orcamento, catalogo }: { orcamento: Orcamento;
                         {u.icone}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="font-medium text-slate-900">{item.descricao}</p>
+                        <p className="font-medium text-slate-900">
+                          {item.descricao}
+                          {item.material && (
+                            <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 align-middle text-xs font-medium text-slate-600">
+                              Material
+                            </span>
+                          )}
+                        </p>
                         <p className="text-sm text-slate-500">
                           {quantidadeComUnidade(item.quantidadeMil, item.unidade, "curta")} ×{" "}
                           {item.valorUnitarioCentavos === null ? "sem preço" : formatarDinheiro(item.valorUnitarioCentavos)}
@@ -331,6 +398,33 @@ export function EditorOrcamento({ orcamento, catalogo }: { orcamento: Orcamento;
                         />
                       </div>
                     )}
+                    {/* Materiais sugeridos deste serviço (só sugestão; nada entra sem marcar). */}
+                    {sugestoes &&
+                      (sugestoes.materiais.length === 0 ? (
+                        <p className="mt-2 text-sm text-slate-500">Este serviço normalmente não usa material.</p>
+                      ) : painelAberto ? (
+                        <div className="mt-2 rounded-lg bg-slate-50 p-3 ring-1 ring-slate-200">
+                          <p className="mb-1 text-sm font-semibold text-slate-900">🧰 Materiais sugeridos</p>
+                          <PainelMateriais
+                            sugestoes={sugestoes}
+                            metragemMil={item.unidade === "metro" ? item.quantidadeMil : null}
+                            precos={precosMateriais}
+                            jaNoOrcamento={materiaisNoOrcamento}
+                            modo={modo}
+                            onAdicionar={(novos) => adicionarMateriais(item.chave, novos)}
+                            onFechar={() => alternarPainel(item.chave, false)}
+                          />
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => alternarPainel(item.chave, true)}
+                          className="mt-2 flex min-h-11 w-full items-center justify-between rounded-lg bg-slate-50 px-3 text-sm font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100"
+                        >
+                          <span>🧰 Materiais sugeridos ({sugestoes.materiais.length})</span>
+                          <span aria-hidden>▾</span>
+                        </button>
+                      ))}
                     <div className="mt-1 flex flex-wrap justify-end gap-1 border-t border-slate-100 pt-1">
                       <button type="button" className={botaoAcao} onClick={() => mover(pos, -1)} disabled={pos === 0} aria-label="Subir">
                         ↑
@@ -365,14 +459,35 @@ export function EditorOrcamento({ orcamento, catalogo }: { orcamento: Orcamento;
           <div className="rounded-xl bg-white p-4 shadow-sm ring-2 ring-blue-600">
             <FormItem unidadeSugerida={ultimaUnidade} modo={modo} catalogo={catalogo} onSalvar={salvarItem} onCancelar={() => setEditando(null)} />
           </div>
+        ) : materialAvulso ? (
+          <div className="rounded-xl bg-white p-4 shadow-sm ring-2 ring-blue-600">
+            <PainelMateriais
+              sugestoes={null}
+              metragemMil={null}
+              precos={precosMateriais}
+              jaNoOrcamento={materiaisNoOrcamento}
+              modo={modo}
+              onAdicionar={(novos) => adicionarMateriais(null, novos)}
+              onFechar={() => setMaterialAvulso(false)}
+            />
+          </div>
         ) : (
-          <button
-            type="button"
-            onClick={() => setEditando("novo")}
-            className="min-h-14 w-full rounded-xl border-2 border-dashed border-blue-300 bg-blue-50 font-semibold text-blue-700 transition hover:bg-blue-100"
-          >
-            + Adicionar item
-          </button>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setEditando("novo")}
+              className="min-h-14 rounded-xl border-2 border-dashed border-blue-300 bg-blue-50 font-semibold text-blue-700 transition hover:bg-blue-100"
+            >
+              + Adicionar item
+            </button>
+            <button
+              type="button"
+              onClick={() => setMaterialAvulso(true)}
+              className="min-h-14 rounded-xl border-2 border-dashed border-slate-300 bg-white font-semibold text-slate-700 transition hover:bg-slate-50"
+            >
+              + Adicionar material
+            </button>
+          </div>
         )}
       </section>
 

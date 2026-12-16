@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { ehFaixaItem, type FaixaItem } from "@/lib/catalogo/faixas";
 import { soDigitos } from "@/lib/formatos";
 import { QUANTIDADE_MAX_MIL, VALOR_MAX_CENTAVOS, type ModoExibicao } from "@/lib/orcamento/calculos";
+import { chaveMaterial, precosParaLembrar } from "@/lib/materiais/materiais";
 import { PONTOS_DE_PARTIDA } from "@/lib/orcamento/pontos-de-partida";
 import { semErros, validarOrcamento, type ResultadoValidacao, type StatusOrcamento } from "@/lib/orcamento/regras";
 import { ehUnidade, type ValorUnidade } from "@/lib/orcamento/unidades";
@@ -85,6 +86,8 @@ export type DadosParaSalvar = {
     valorUnitarioCentavos: number | null;
     servicoId: string | null; // uso interno: serviço do catálogo
     faixa: FaixaItem | null; // uso interno: faixa usada
+    material: string | null; // uso interno: identificador do material (null = serviço)
+    lembrarPreco: boolean; // preço do material digitado/alterado nesta edição
   }[];
 };
 
@@ -119,6 +122,10 @@ function conferir(d: DadosParaSalvar): string | null {
       return "Serviço de item inválido.";
     }
     if (i.faixa !== null && !ehFaixaItem(i.faixa)) return "Faixa de item inválida.";
+    if (i.material !== null && (typeof i.material !== "string" || !i.material.trim() || i.material.length > 200)) {
+      return "Material de item inválido.";
+    }
+    if (typeof i.lembrarPreco !== "boolean") return "Item inválido.";
   }
   return null;
 }
@@ -160,6 +167,7 @@ export async function salvarOrcamento(id: string, d: DadosParaSalvar): Promise<R
       valor_unitario_centavos: i.valorUnitarioCentavos,
       servico_id: i.servicoId,
       faixa: i.servicoId ? i.faixa : null,
+      material: i.material ? chaveMaterial(i.material) : null,
     })),
   });
 
@@ -171,9 +179,57 @@ export async function salvarOrcamento(id: string, d: DadosParaSalvar): Promise<R
     return { ok: false, mensagem: "Não foi possível salvar. Tente novamente em instantes." };
   }
 
+  const avisoPrecos = await lembrarPrecos(supabase, user.id, d.itens);
+
   revalidatePath("/painel/orcamentos", "layout");
+  revalidatePath("/painel/precos");
   return {
     ok: true,
-    mensagem: d.status === "final" ? "Orçamento finalizado e salvo!" : "Rascunho salvo.",
+    mensagem: (d.status === "final" ? "Orçamento finalizado e salvo!" : "Rascunho salvo.") + avisoPrecos,
   };
+}
+
+// Depois de salvar: guarda o preço dos materiais que foram digitados/alterados agora
+// e que estão diferentes do preço lembrado. Abrir um orçamento antigo sem mexer não muda nada.
+async function lembrarPrecos(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  usuarioId: string,
+  itens: DadosParaSalvar["itens"],
+): Promise<string> {
+  const candidatos = itens
+    .filter((i) => i.material && i.lembrarPreco && i.valorUnitarioCentavos !== null)
+    .map((i) => ({ ...i, material: chaveMaterial(i.material!) }));
+  if (!candidatos.length) return "";
+
+  const { data: atuais, error: erroLeitura } = await supabase
+    .from("precos_materiais")
+    .select("material, preco_centavos")
+    .eq("usuario_id", usuarioId)
+    .in("material", [...new Set(candidatos.map((c) => c.material))]);
+  if (erroLeitura) {
+    console.error("Erro ao ler preços lembrados:", erroLeitura);
+    return " (Os preços dos materiais não foram lembrados.)";
+  }
+
+  const lembrados = Object.fromEntries((atuais ?? []).map((a) => [a.material, { precoCentavos: Number(a.preco_centavos) }]));
+  const novos = precosParaLembrar(candidatos, lembrados);
+  if (!novos.length) return "";
+
+  const agora = new Date().toISOString();
+  const { error } = await supabase.from("precos_materiais").upsert(
+    novos.map((p) => ({
+      usuario_id: usuarioId,
+      material: p.chave,
+      nome: p.nome.slice(0, 200),
+      unidade: p.unidade,
+      preco_centavos: p.precoCentavos,
+      atualizado_em: agora,
+    })),
+    { onConflict: "usuario_id,material" },
+  );
+  if (error) {
+    console.error("Erro ao lembrar preços:", error);
+    return " (Os preços dos materiais não foram lembrados.)";
+  }
+  return "";
 }

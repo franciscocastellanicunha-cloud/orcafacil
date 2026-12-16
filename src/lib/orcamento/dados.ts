@@ -14,6 +14,8 @@ export type ItemOrcamento = {
   // Uso interno (o cliente não vê): serviço do catálogo e faixa usada.
   servicoId: string | null;
   faixa: FaixaItem | null;
+  // Material (não serviço): identificador usado para lembrar o preço. null = serviço.
+  material: string | null;
 };
 
 export type Orcamento = {
@@ -36,6 +38,7 @@ type LinhaItem = {
   valor_unitario_centavos: number | string | null;
   servico_id: string | null;
   faixa: string | null;
+  material?: string | null;
 };
 
 type LinhaOrcamento = {
@@ -52,7 +55,7 @@ type LinhaOrcamento = {
 
 const COLUNAS =
   "id, cliente_nome, cliente_telefone, data, status, modo_exibicao, valor_fechado_centavos, unidade_padrao, " +
-  "orcamento_itens(ordem, descricao, quantidade, unidade, valor_unitario_centavos, servico_id, faixa)";
+  "orcamento_itens(ordem, descricao, quantidade, unidade, valor_unitario_centavos, servico_id, faixa, material)";
 
 function centavos(v: number | string | null) {
   return v === null ? null : Number(v);
@@ -68,6 +71,7 @@ function converter(l: LinhaOrcamento): Orcamento {
       valorUnitarioCentavos: centavos(i.valor_unitario_centavos),
       servicoId: i.servico_id ?? null,
       faixa: ehFaixaItem(i.faixa) ? i.faixa : null,
+      material: i.material ?? null,
     }));
 
   return {
