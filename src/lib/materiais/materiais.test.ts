@@ -5,6 +5,7 @@ import { MATERIAIS_SUGERIDOS } from "./materiais-sugeridos.ts";
 import {
   chaveMaterial,
   conferirCorrespondencia,
+  consolidarMateriais,
   ehDoCliente,
   precosParaLembrar,
   quantidadeSugerida,
@@ -114,5 +115,49 @@ describe("preço lembrado", () => {
     const r = precosParaLembrar([item({ valorUnitarioCentavos: 800 }), item({ valorUnitarioCentavos: 820 })], {});
     assert.equal(r.length, 1);
     assert.equal(r[0].precoCentavos, 820);
+  });
+});
+
+describe("montagem em etapas: materiais de vários serviços", () => {
+  const tomada = { chaveCatalogo: "troca-de-tomada", nome: "Troca de tomada", unidade: "unidade", quantidadeMil: 3000 };
+  const chuveiro = { chaveCatalogo: "instalacao-de-chuveiro", nome: "Instalação de chuveiro", unidade: "unidade", quantidadeMil: 1000 };
+
+  it("só os materiais dos serviços escolhidos", () => {
+    const nomes = consolidarMateriais([tomada]).map((m) => m.nome);
+    assert.ok(nomes.includes("Tomada 2P+T 10A ou 20A (módulo)"));
+    assert.ok(!nomes.includes("Chuveiro elétrico"));
+    assert.deepEqual(consolidarMateriais([]), []);
+  });
+
+  it("material repetido vira uma linha só, com a quantidade somada", () => {
+    const lista = consolidarMateriais([tomada, chuveiro]);
+    const fitas = lista.filter((m) => m.nome === "Fita isolante");
+    assert.equal(fitas.length, 1);
+    assert.equal(fitas[0].quantidadeMil, 4000); // 3 tomadas × 1 + chuveiro 1
+    assert.deepEqual(fitas[0].servicos, ["Troca de tomada", "Instalação de chuveiro"]);
+    assert.deepEqual(fitas[0].porServico, [
+      { servico: "Troca de tomada", quantidadeMil: 3000, dica: null },
+      { servico: "Instalação de chuveiro", quantidadeMil: 1000, dica: null },
+    ]);
+  });
+
+  it("quantidade acompanha a do serviço; texto vira dica", () => {
+    const lista = consolidarMateriais([tomada, chuveiro]);
+    assert.equal(lista.find((m) => m.nome.startsWith("Tomada 2P+T"))!.quantidadeMil, 3000);
+    const cabo = lista.find((m) => m.nome.startsWith("Cabo 6 mm²"))!;
+    assert.equal(cabo.quantidadeMil, null);
+    assert.deepEqual(cabo.dicas, ["conforme distância"]);
+    assert.equal(lista.find((m) => m.nome === "Chuveiro elétrico")!.doCliente, true);
+  });
+
+  it("serviço por metro: só o 'por metro' acompanha a metragem", () => {
+    const lista = consolidarMateriais([{ chaveCatalogo: "instalacao-de-fita-led", nome: "Fita LED", unidade: "metro", quantidadeMil: 5000 }]);
+    assert.equal(lista.find((m) => m.nome.startsWith("Fita LED"))!.quantidadeMil, 5000);
+    assert.equal(lista.find((m) => m.nome.startsWith("Fonte"))!.quantidadeMil, 1000);
+  });
+
+  it("serviço sem lista (próprio) ou sem material não sugere nada", () => {
+    assert.deepEqual(consolidarMateriais([{ chaveCatalogo: null, nome: "Portão", unidade: "unidade", quantidadeMil: 1000 }]), []);
+    assert.deepEqual(consolidarMateriais([{ chaveCatalogo: "visita-tecnica", nome: "Visita", unidade: "visita", quantidadeMil: 1000 }]), []);
   });
 });

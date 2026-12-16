@@ -89,3 +89,65 @@ export function dataDoPreco(iso: string) {
   if (isNaN(d.getTime())) return "";
   return new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric" }).format(d);
 }
+
+// ---------- Montagem em etapas: materiais de vários serviços numa lista só ----------
+
+export type ServicoEscolhido = {
+  chaveCatalogo: string | null; // serviço do catálogo (null = serviço próprio, sem lista)
+  nome: string;
+  unidade: string; // unidade de cobrança do serviço
+  quantidadeMil: number; // quantidade do serviço no orçamento
+};
+
+export type MaterialConsolidado = {
+  id: string; // material + unidade (o mesmo material em unidades diferentes fica separado)
+  nome: string;
+  unidade: ValorUnidade;
+  quantidadeMil: number | null; // soma das quantidades numéricas (null = só texto)
+  dicas: string[]; // quantidades em texto ("conforme distância")
+  observacoes: string[];
+  doCliente: boolean;
+  servicos: string[]; // "para: Troca de tomada, Instalação de chuveiro"
+  porServico: { servico: string; quantidadeMil: number | null; dica: string | null }[]; // de onde vem a soma
+};
+
+// Junta os materiais sugeridos de todos os serviços escolhidos. Material repetido vira
+// uma linha só, com as quantidades somadas. A quantidade acompanha a do serviço:
+// 3 trocas de tomada sugerem 3 tomadas. Serviço por metro: só o que é "por metro"
+// acompanha a metragem; o resto (ex.: a fonte da fita LED) conta uma vez.
+export function consolidarMateriais(escolhidos: ServicoEscolhido[]): MaterialConsolidado[] {
+  const porId = new Map<string, MaterialConsolidado>();
+  for (const s of escolhidos) {
+    const lista = sugestoesDoServico(s.chaveCatalogo)?.materiais ?? [];
+    const porMetroDoServico = s.unidade === "metro";
+    for (const m of lista) {
+      const unidade = unidadeDoMaterial(m);
+      const id = `${chaveMaterial(m.nome)}|${unidade}`;
+      const q = quantidadeSugerida(m, porMetroDoServico ? s.quantidadeMil : null);
+      let mil = q.quantidadeMil;
+      if (mil !== null && !porMetroDoServico) {
+        mil = Math.round((mil * s.quantidadeMil) / 1000);
+        if (!infoUnidade(unidade).aceitaDecimal) mil = Math.ceil(mil / 1000) * 1000;
+      }
+      const atual = porId.get(id) ?? {
+        id,
+        nome: m.nome,
+        unidade,
+        quantidadeMil: null,
+        dicas: [],
+        observacoes: [],
+        doCliente: false,
+        servicos: [],
+        porServico: [],
+      };
+      if (mil !== null) atual.quantidadeMil = (atual.quantidadeMil ?? 0) + mil;
+      if (q.dica && !atual.dicas.includes(q.dica)) atual.dicas.push(q.dica);
+      if (m.observacao && !atual.observacoes.includes(m.observacao)) atual.observacoes.push(m.observacao);
+      atual.doCliente ||= ehDoCliente(m);
+      if (!atual.servicos.includes(s.nome)) atual.servicos.push(s.nome);
+      atual.porServico.push({ servico: s.nome, quantidadeMil: mil, dica: q.dica });
+      porId.set(id, atual);
+    }
+  }
+  return [...porId.values()];
+}

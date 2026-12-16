@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { ehFaixaItem, type FaixaItem } from "@/lib/catalogo/faixas";
 import { soDigitos } from "@/lib/formatos";
 import { QUANTIDADE_MAX_MIL, VALOR_MAX_CENTAVOS, type ModoExibicao } from "@/lib/orcamento/calculos";
+import { hojeEmBrasilia } from "@/lib/agenda/datas";
 import { chaveMaterial, precosParaLembrar } from "@/lib/materiais/materiais";
 import { PONTOS_DE_PARTIDA } from "@/lib/orcamento/pontos-de-partida";
 import { semErros, validarOrcamento, type ResultadoValidacao, type StatusOrcamento } from "@/lib/orcamento/regras";
@@ -43,6 +44,48 @@ export async function criarOrcamento(formData: FormData) {
 
   revalidatePath("/painel/orcamentos");
   redirect(`/painel/orcamentos/${data.id}`);
+}
+
+// ---------- Criar já montado (etapas: serviços -> materiais) ----------
+
+export async function criarOrcamentoMontado(
+  ponto: string | null,
+  itens: DadosParaSalvar["itens"],
+): Promise<{ ok: true; id: string } | { ok: false; mensagem: string }> {
+  const { supabase, user } = await usuarioLogado();
+  if (!user) return { ok: false, mensagem: "Sua sessão expirou. Entre de novo." };
+
+  const escolha = PONTOS_DE_PARTIDA.find((p) => p.id === ponto);
+  const modo: ModoExibicao = escolha?.modo ?? "detalhado";
+  const unidadePadrao: ValorUnidade = escolha?.unidadePadrao ?? "unidade";
+
+  const { data, error } = await supabase
+    .from("orcamentos")
+    .insert({ usuario_id: user.id, modo_exibicao: modo, unidade_padrao: unidadePadrao })
+    .select("id")
+    .single();
+  if (error || !data) {
+    console.error("Erro ao criar orçamento:", error);
+    return { ok: false, mensagem: "Não foi possível criar o orçamento. Tente novamente." };
+  }
+
+  // Mesmas conferências e o mesmo salvamento do editor (inclui lembrar o preço dos materiais).
+  const r = await salvarOrcamento(data.id, {
+    clienteNome: "",
+    clienteTelefone: "",
+    data: hojeEmBrasilia(),
+    status: "rascunho",
+    modo,
+    valorFechadoCentavos: null,
+    unidadePadrao,
+    itens,
+  });
+  if (!r.ok) {
+    await supabase.from("orcamentos").delete().eq("id", data.id).eq("usuario_id", user.id); // não deixa orçamento vazio pela metade
+    const detalhe = r.validacao ? " Confira quantidades e preços." : "";
+    return { ok: false, mensagem: r.mensagem + detalhe };
+  }
+  return { ok: true, id: data.id };
 }
 
 // ---------- Excluir ----------
