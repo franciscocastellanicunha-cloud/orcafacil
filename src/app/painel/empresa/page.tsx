@@ -1,7 +1,9 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { buscarDadosEmpresa, type DadosEmpresa } from "@/lib/empresa";
 import { createClient } from "@/lib/supabase/server";
+import { CabecalhoEmpresa } from "@/components/cabecalho-empresa";
 import { EmpresaForm } from "./empresa-form";
 
 export const metadata = { title: "Dados da Empresa | OrçaFácil" };
@@ -10,7 +12,10 @@ export default function DadosEmpresaPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Dados da Empresa</h1>
+        <Link href="/painel/negocio" className="text-sm font-medium text-blue-700 hover:underline">
+          ← Meu negócio
+        </Link>
+        <h1 className="mt-1 text-2xl font-bold text-slate-900">Dados da Empresa</h1>
         <p className="text-sm text-slate-600">
           Cadastre seus dados profissionais para que sejam preenchidos automaticamente em todos os seus
           orçamentos.
@@ -45,5 +50,15 @@ async function Conteudo() {
     emailComercial: user.email ?? "",
   };
 
-  return <EmpresaForm dados={dados} />;
+  return (
+    <>
+      {dados.nomeEmpresa && (
+        <div className="mb-6 border-b border-slate-100 pb-6">
+          <p className="mb-3 text-sm font-medium text-slate-700">É assim que aparece no topo de cada orçamento:</p>
+          <CabecalhoEmpresa dados={dados} />
+        </div>
+      )}
+      <EmpresaForm dados={dados} />
+    </>
+  );
 }

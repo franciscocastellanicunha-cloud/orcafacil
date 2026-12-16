@@ -2,14 +2,15 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { listarCatalogo } from "@/lib/catalogo/dados";
 import { createClient } from "@/lib/supabase/server";
+import { TopoPrecos } from "../abas-precos";
 import { Catalogo } from "./catalogo";
 
-export const metadata = { title: "Serviços | OrçaFácil" };
+export const metadata = { title: "Preços dos serviços | OrçaFácil" };
 
 export default function ServicosPage() {
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold text-slate-900">Serviços</h1>
+      <TopoPrecos atual="servicos" />
       <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
         Valores de referência para o DF. São só uma sugestão: ajuste para o seu preço.
       </p>

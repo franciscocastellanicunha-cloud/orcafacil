@@ -69,7 +69,7 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/painel/agenda">, "sea
       {/* Botão flutuante */}
       <Link
         href={semana ? `/painel/agenda/novo?data=${diaEscolhido}` : "/painel/agenda/novo"}
-        className="fixed bottom-5 right-4 z-20 flex min-h-12 items-center rounded-full bg-blue-700 px-5 text-base font-semibold text-white shadow-lg hover:bg-blue-800 sm:right-8"
+        className="fixed bottom-20 right-4 z-20 sm:bottom-5 flex min-h-12 items-center rounded-full bg-blue-700 px-5 text-base font-semibold text-white shadow-lg hover:bg-blue-800 sm:right-8"
       >
         + Novo compromisso
       </Link>

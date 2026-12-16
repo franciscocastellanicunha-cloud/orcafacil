@@ -2,9 +2,10 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { listarPrecosMateriais } from "@/lib/materiais/dados";
 import { createClient } from "@/lib/supabase/server";
+import { TopoPrecos } from "../abas-precos";
 import { ListaPrecos } from "./lista-precos";
 
-export const metadata = { title: "Meus preços | OrçaFácil" };
+export const metadata = { title: "Preços dos materiais | OrçaFácil" };
 
 export default function MeusPrecosPage() {
   return (
@@ -25,8 +26,8 @@ async function Conteudo() {
 
   return (
     <div className="space-y-4">
+      <TopoPrecos atual="materiais" />
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Meus preços</h1>
         <p className="text-sm text-slate-500">
           O último preço que você usou em cada material. Ele já vem preenchido quando você adiciona o material num orçamento.
         </p>

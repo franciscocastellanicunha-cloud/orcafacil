@@ -4,14 +4,15 @@ import { Logo } from "@/components/ui";
 import { VigiaLembretes } from "@/components/vigia-lembretes";
 import { AbasCarregando, AbasPainel } from "./abas";
 
-// Moldura das telas logadas: topo com logo, abas e botão de sair.
+// Moldura das telas logadas: topo com logo e menu (no celular o menu fica embaixo).
+// "Sair" fica no topo no computador e em "Meu negócio" no celular.
 export default function PainelLayout({ children }: LayoutProps<"/painel">) {
   return (
     <div className="min-h-full flex-1 bg-slate-100">
       <header className="border-b border-slate-200 bg-white">
         <div className="flex items-center justify-between px-4 py-3 sm:px-8">
           <Logo />
-          <form action={sair}>
+          <form action={sair} className="hidden sm:block">
             <button className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100">
               Sair
             </button>
@@ -23,7 +24,7 @@ export default function PainelLayout({ children }: LayoutProps<"/painel">) {
       </header>
 
       <VigiaLembretes />
-      <main className="mx-auto max-w-3xl space-y-4 px-4 py-8">{children}</main>
+      <main className="mx-auto max-w-3xl space-y-4 px-4 pb-28 pt-6 sm:pb-8 sm:pt-8">{children}</main>
     </div>
   );
 }
