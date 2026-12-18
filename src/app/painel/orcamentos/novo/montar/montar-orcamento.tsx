@@ -620,7 +620,7 @@ function Montagem({ ponto, catalogo, precos }: Props) {
                 disabled={criando}
                 className="min-h-12 flex-1 rounded-lg bg-blue-700 px-4 font-semibold text-white hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60"
               >
-                {criando ? "Criando..." : totalMateriais ? `Criar orçamento (+${totalMateriais} materiais)` : "Criar orçamento sem materiais"}
+                {criando ? "Criando..." : totalMateriais ? `Continuar (+${totalMateriais} materiais) →` : "Continuar sem materiais →"}
               </button>
             </div>
           )}

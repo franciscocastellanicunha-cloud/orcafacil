@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { buscarDadosEmpresa } from "@/lib/empresa";
-import { formatarDinheiro, totalCliente } from "@/lib/orcamento/calculos";
+import { formatarDinheiro } from "@/lib/orcamento/calculos";
+import { totaisFinais } from "@/lib/orcamento/finalizacao";
 import { formatarData, listarOrcamentos } from "@/lib/orcamento/dados";
 import { createClient } from "@/lib/supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -96,6 +97,7 @@ async function ConteudoPainel({ searchParams }: Pick<PageProps<"/painel">, "sear
 async function UltimosOrcamentos({ supabase, usuarioId }: { supabase: SupabaseClient; usuarioId: string }) {
   const lista = await listarOrcamentos(supabase, usuarioId);
   if (!lista?.length) return null;
+  const totais = await totaisFinais(supabase, usuarioId, lista.slice(0, 3));
 
   return (
     <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6">
@@ -115,7 +117,7 @@ async function UltimosOrcamentos({ supabase, usuarioId }: { supabase: SupabaseCl
               </span>
               <span className="shrink-0 text-right">
                 <span className="block font-semibold text-slate-900">
-                  {formatarDinheiro(totalCliente(o.modo, o.valorFechadoCentavos, o.itens))}
+                  {formatarDinheiro(totais.get(o.id) ?? 0)}
                 </span>
                 <SeloStatus status={o.status} />
               </span>

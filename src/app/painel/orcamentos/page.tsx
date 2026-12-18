@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { formatarDinheiro, totalCliente } from "@/lib/orcamento/calculos";
+import { formatarDinheiro } from "@/lib/orcamento/calculos";
+import { totaisFinais } from "@/lib/orcamento/finalizacao";
 import { formatarData, listarOrcamentos } from "@/lib/orcamento/dados";
 import { createClient } from "@/lib/supabase/server";
 import { BotaoExcluirOrcamento } from "./botao-excluir";
@@ -45,6 +46,8 @@ async function Lista() {
     );
   }
 
+  const totais = await totaisFinais(supabase, user.id, orcamentos);
+
   if (orcamentos.length === 0) {
     return (
       <div className="rounded-2xl bg-white p-8 text-center shadow-sm ring-1 ring-slate-200">
@@ -78,7 +81,7 @@ async function Lista() {
             </div>
             <div className="shrink-0 text-right">
               <p className="font-semibold text-slate-900">
-                {formatarDinheiro(totalCliente(o.modo, o.valorFechadoCentavos, o.itens))}
+                {formatarDinheiro(totais.get(o.id) ?? 0)}
               </p>
               <SeloStatus status={o.status} />
             </div>

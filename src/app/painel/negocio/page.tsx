@@ -67,6 +67,12 @@ async function Conteudo() {
             )
           }
         />
+        <Opcao
+          href="/painel/negocio/pagamento"
+          icone="💳"
+          titulo="Pagamento e PDF"
+          texto="Pix, dados bancários, validade, cor e opções do PDF dos orçamentos"
+        />
       </section>
 
       <section className="space-y-2">

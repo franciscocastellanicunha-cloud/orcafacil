@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { CampoData } from "@/components/campo-data";
+import { EtapasOrcamento } from "@/components/etapas-orcamento";
 import { useState, useTransition } from "react";
 import { BotoesFaixa } from "@/components/botoes-faixa";
 import { Aviso } from "@/components/ui";
@@ -72,6 +74,7 @@ export function EditorOrcamento({
   const [status, setStatus] = useState<StatusOrcamento>(orcamento.status);
   const [resultado, setResultado] = useState<ResultadoSalvar | null>(null);
   const [salvando, iniciar] = useTransition();
+  const router = useRouter();
 
   // ---- valor fechado ----
   const leituraFechado = lerDinheiro(valorFechadoTexto);
@@ -110,7 +113,8 @@ export function EditorOrcamento({
   const [salvoJson, setSalvoJson] = useState(() => JSON.stringify(montar(orcamento.status, false)));
   const pendente = JSON.stringify(montar(status, false)) !== salvoJson;
 
-  function salvar(statusAlvo: StatusOrcamento) {
+  // depois: o que fazer quando salvar deu certo (ex.: ir para a etapa "Finalizar").
+  function salvar(statusAlvo: StatusOrcamento, depois?: () => void) {
     if (erroFechado) {
       setResultado({ ok: false, mensagem: `Valor fechado: ${erroFechado}` });
       return;
@@ -120,6 +124,10 @@ export function EditorOrcamento({
       const r = await salvarOrcamento(orcamento.id, dados);
       setResultado(r);
       if (r.ok) {
+        if (depois) {
+          depois();
+          return;
+        }
         setStatus(statusAlvo);
         setSalvoJson(JSON.stringify({ ...dados, itens: dados.itens.map((i) => ({ ...i, lembrarPreco: false })) }));
         // Preços salvos: a partir de agora, só uma nova alteração atualiza o preço lembrado.
@@ -200,6 +208,9 @@ export function EditorOrcamento({
   const errosItens = resultado && !resultado.ok ? resultado.validacao?.itens ?? {} : {};
   const errosGerais = resultado && !resultado.ok ? resultado.validacao?.geral ?? [] : [];
 
+  // Próxima etapa: salva (mantendo a situação atual) e abre "Finalizar orçamento".
+  const continuar = () => salvar(status, () => router.push(`/painel/orcamentos/${orcamento.id}/finalizar`));
+
   return (
     <div className="space-y-4 pb-44">
       {/* Topo */}
@@ -231,6 +242,8 @@ export function EditorOrcamento({
           )}
         </div>
       </div>
+
+      <EtapasOrcamento atual={1} onIr={continuar} ocupado={salvando} />
 
       {/* Cliente */}
       <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6">
@@ -515,18 +528,18 @@ export function EditorOrcamento({
               <button
                 type="button"
                 disabled={salvando}
-                onClick={() => salvar("rascunho")}
+                onClick={() => salvar(status)}
                 className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
               >
-                Salvar rascunho
+                {status === "final" ? "Salvar" : "Salvar rascunho"}
               </button>
               <button
                 type="button"
                 disabled={salvando}
-                onClick={() => salvar("final")}
+                onClick={continuar}
                 className="min-h-11 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60"
               >
-                {salvando ? "Salvando..." : status === "final" ? "Salvar" : "Finalizar"}
+                {salvando ? "Salvando..." : "Continuar →"}
               </button>
             </div>
           </div>

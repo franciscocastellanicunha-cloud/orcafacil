@@ -5,8 +5,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {
-    // Envio da logo em "Dados da Empresa" (limite da logo: 2 MB + campos do formulário).
-    serverActions: { bodySizeLimit: "3mb" },
+    // Envio de imagens: logo (até 2 MB) e páginas da apresentação da empresa (até 5 MB cada).
+    serverActions: { bodySizeLimit: "6mb" },
   },
   turbopack: {
     rules: {

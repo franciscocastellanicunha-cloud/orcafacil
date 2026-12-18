@@ -4,7 +4,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ehFaixaItem, type FaixaItem } from "@/lib/catalogo/faixas";
 import { soDigitos } from "@/lib/formatos";
-import { QUANTIDADE_MAX_MIL, VALOR_MAX_CENTAVOS, type ModoExibicao } from "@/lib/orcamento/calculos";
+import { QUANTIDADE_MAX_MIL, VALOR_MAX_CENTAVOS, totalCliente, type ModoExibicao } from "@/lib/orcamento/calculos";
+import { buscarOrcamento } from "@/lib/orcamento/dados";
+import { conferirFinalizacao, paraBanco, type Finalizacao } from "@/lib/orcamento/finalizacao";
+import { calcularValores, montarRecebimentos, validarCondicao } from "@/lib/orcamento/pagamento";
+import { buscarConfiguracoes } from "@/lib/negocio/configuracoes";
+import { salvarPadroes } from "../negocio/actions";
 import { hojeEmBrasilia } from "@/lib/agenda/datas";
 import { chaveMaterial, precosParaLembrar } from "@/lib/materiais/materiais";
 import { PONTOS_DE_PARTIDA } from "@/lib/orcamento/pontos-de-partida";
@@ -275,4 +280,92 @@ async function lembrarPrecos(
     return " (Os preços dos materiais não foram lembrados.)";
   }
   return "";
+}
+
+// ---------- Etapa "Finalizar orçamento" ----------
+
+export type ResultadoFinalizar = { ok: true; mensagem: string } | { ok: false; mensagem: string; problemas?: string[] };
+
+// Salva valores, pagamento e opções do PDF. Os itens não são tocados.
+// acao "rascunho": só guarda (Voltar / Visualizar). acao "enviar": também marca o orçamento como final.
+// O total é recalculado aqui a partir do banco: o navegador não decide valores.
+export async function salvarFinalizacao(
+  id: string,
+  cliente: { nome: string; telefone: string },
+  f: Finalizacao,
+  acao: "rascunho" | "enviar",
+  usarComoPadrao: boolean,
+): Promise<ResultadoFinalizar> {
+  const { supabase, user } = await usuarioLogado();
+  if (!user) return { ok: false, mensagem: "Sua sessão expirou. Entre de novo para salvar." };
+  if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) return { ok: false, mensagem: "Orçamento inválido." };
+  if (acao !== "rascunho" && acao !== "enviar") return { ok: false, mensagem: "Ação inválida." };
+  if (typeof cliente !== "object" || cliente === null || typeof cliente.nome !== "string" || cliente.nome.length > 200) {
+    return { ok: false, mensagem: "Nome do cliente inválido." };
+  }
+  if (typeof cliente.telefone !== "string" || soDigitos(cliente.telefone).length > 13) return { ok: false, mensagem: "Telefone inválido." };
+  const problema = conferirFinalizacao(f);
+  if (problema) return { ok: false, mensagem: problema };
+
+  const orcamento = await buscarOrcamento(supabase, user.id, id);
+  if (!orcamento) return { ok: false, mensagem: "Orçamento não encontrado." };
+
+  const valores = calcularValores({
+    baseCentavos: totalCliente(orcamento.modo, orcamento.valorFechadoCentavos, orcamento.itens),
+    maoObraCentavos: f.maoObraCentavos ?? 0,
+    deslocamentoCentavos: f.deslocamentoCentavos,
+    notaFiscal: f.notaFiscal,
+  });
+  if (valores.totalCentavos > VALOR_MAX_CENTAVOS * 10) return { ok: false, mensagem: "Total grande demais." };
+
+  const problemas: string[] = [];
+  const erroCondicao = validarCondicao(valores.totalCentavos, f.condicao);
+  if (erroCondicao) problemas.push(erroCondicao);
+  if (acao === "enviar") {
+    const v = validarOrcamento({
+      clienteNome: cliente.nome,
+      status: "final",
+      modo: orcamento.modo,
+      valorFechadoCentavos: orcamento.valorFechadoCentavos,
+      itens: orcamento.itens,
+    });
+    problemas.push(...v.geral);
+    if (Object.keys(v.itens).length) problemas.push("Há itens incompletos: volte à etapa anterior e confira os preços.");
+    if (valores.totalCentavos <= 0) problemas.push("O total precisa ser maior que zero.");
+    if (f.formas.length === 0) problemas.push("Escolha pelo menos uma forma de pagamento.");
+  }
+  if (problemas.length) return { ok: false, mensagem: "Confira antes de continuar:", problemas };
+
+  const { error } = await supabase.rpc("salvar_finalizacao", {
+    p_id: id,
+    p_dados: {
+      ...paraBanco(f, valores.totalCentavos),
+      cliente_nome: cliente.nome.trim(),
+      cliente_telefone: soDigitos(cliente.telefone),
+      status: acao === "enviar" ? "final" : null, // null = mantém a situação atual
+    },
+    p_recebimentos: montarRecebimentos(valores.totalCentavos, f.condicao).map((r) => ({
+      tipo: r.tipo,
+      numero: r.numero,
+      vencimento: r.vencimento,
+      valor_centavos: r.valorCentavos,
+    })),
+  });
+  if (error) {
+    console.error("Erro ao salvar finalização:", error);
+    if (error.code === "PGRST202" || error.message.includes("salvar_finalizacao")) {
+      return { ok: false, mensagem: "Rode o arquivo 007_finalizar_orcamento.sql no Supabase para liberar esta etapa." };
+    }
+    return { ok: false, mensagem: "Não foi possível salvar. Tente novamente em instantes." };
+  }
+
+  let aviso = "";
+  if (usarComoPadrao) {
+    const config = await buscarConfiguracoes(supabase, user.id);
+    const r = await salvarPadroes({ validadeDias: config.validadeDias, incluirDadosPagamento: f.incluirDadosPagamento, pdf: f.pdf });
+    if (!r.ok) aviso = " (As opções não viraram padrão: tente de novo.)";
+  }
+
+  revalidatePath("/painel/orcamentos", "layout");
+  return { ok: true, mensagem: (acao === "enviar" ? "Orçamento finalizado!" : "Salvo.") + aviso };
 }

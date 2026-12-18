@@ -25,7 +25,7 @@ function abaAtiva(aba: (typeof ABAS)[number], pathname: string | null) {
 function telaDeEdicao(pathname: string | null) {
   if (!pathname) return false;
   return (
-    /^\/painel\/orcamentos\/[0-9a-f-]{36}$/i.test(pathname) ||
+    /^\/painel\/orcamentos\/[0-9a-f-]{36}(\/finalizar)?$/i.test(pathname) ||
     pathname === "/painel/agenda/novo" ||
     pathname === "/painel/orcamentos/novo/montar" ||
     /^\/painel\/agenda\/[^/]+\/editar$/.test(pathname)

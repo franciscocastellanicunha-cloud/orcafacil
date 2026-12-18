@@ -8,8 +8,8 @@ import { AbasCarregando, AbasPainel } from "./abas";
 // "Sair" fica no topo no computador e em "Meu negócio" no celular.
 export default function PainelLayout({ children }: LayoutProps<"/painel">) {
   return (
-    <div className="min-h-full flex-1 bg-slate-100">
-      <header className="border-b border-slate-200 bg-white">
+    <div className="min-h-full flex-1 bg-slate-100 print:bg-white">
+      <header className="border-b border-slate-200 bg-white print:hidden">
         <div className="flex items-center justify-between px-4 py-3 sm:px-8">
           <Logo />
           <form action={sair} className="hidden sm:block">
@@ -23,8 +23,10 @@ export default function PainelLayout({ children }: LayoutProps<"/painel">) {
         </Suspense>
       </header>
 
-      <VigiaLembretes />
-      <main className="mx-auto max-w-3xl space-y-4 px-4 pb-28 pt-6 sm:pb-8 sm:pt-8">{children}</main>
+      <div className="print:hidden">
+        <VigiaLembretes />
+      </div>
+      <main className="mx-auto max-w-3xl space-y-4 px-4 pb-28 pt-6 sm:pb-8 sm:pt-8 print:max-w-none print:p-0">{children}</main>
     </div>
   );
 }
