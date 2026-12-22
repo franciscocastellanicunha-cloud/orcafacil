@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-// Menu principal: 4 botões. No computador fica em cima; no celular, fixo embaixo.
+// Menu principal: 5 botões. No computador fica em cima; no celular, fixo embaixo.
 // "Meu negócio" reúne o que se configura uma vez: Dados da Empresa, preços de serviços e de materiais.
 const ABAS = [
   { href: "/painel", rotulo: "Início", icone: "🏠", tambem: [] },
   { href: "/painel/agenda", rotulo: "Agenda", icone: "📅", tambem: [] },
   { href: "/painel/orcamentos", rotulo: "Orçamentos", icone: "📄", tambem: [] },
+  { href: "/painel/financeiro", rotulo: "Financeiro", icone: "💰", tambem: [] },
   { href: "/painel/negocio", rotulo: "Meu negócio", icone: "⚙️", tambem: ["/painel/empresa", "/painel/servicos", "/painel/precos"] },
 ] as const;
 
@@ -59,7 +60,7 @@ function Abas({ pathname }: { pathname: string | null }) {
       {/* Celular: barra fixa embaixo */}
       {!telaDeEdicao(pathname) && (
         <nav
-          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] sm:hidden"
+          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] sm:hidden"
           aria-label="Seções do painel"
         >
           {ABAS.map((aba) => {

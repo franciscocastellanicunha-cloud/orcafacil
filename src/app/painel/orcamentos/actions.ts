@@ -353,6 +353,12 @@ export async function salvarFinalizacao(
   });
   if (error) {
     console.error("Erro ao salvar finalização:", error);
+    if (error.message.includes("orcamento_aprovado")) {
+      return {
+        ok: false,
+        mensagem: "O cliente já aprovou este orçamento, então valores e pagamento estão travados. Para mudar, desfaça a aprovação na prévia.",
+      };
+    }
     if (error.code === "PGRST202" || error.message.includes("salvar_finalizacao")) {
       return { ok: false, mensagem: "Rode o arquivo 007_finalizar_orcamento.sql no Supabase para liberar esta etapa." };
     }

@@ -20,6 +20,7 @@ import { calcularValores, formatarPercentual, montarRecebimentos } from "@/lib/o
 import { visaoCliente } from "@/lib/orcamento/visao-cliente";
 import { createClient } from "@/lib/supabase/server";
 import { AcoesPdf } from "./acoes-pdf";
+import { BotaoAprovar } from "@/app/painel/financeiro/componentes";
 
 export const metadata = { title: "Orçamento | OrçaFácil" };
 
@@ -123,6 +124,13 @@ async function Previa({ params, searchParams }: Pick<PageProps<"/painel/orcament
   const linkWhatsApp =
     telefone.length >= 10 ? `https://wa.me/${telefone.length <= 11 ? `55${telefone}` : telefone}?text=${encodeURIComponent(mensagem)}` : null;
 
+  // Aprovação do cliente (SQL 008). Sem o SQL, o bloco simplesmente não aparece.
+  let aprovado: boolean | null = null;
+  if (orcamento.status === "final" && finalizado) {
+    const { data: ap, error: erroAp } = await supabase.from("orcamentos").select("aprovado_em").eq("id", orcamento.id).maybeSingle();
+    if (!erroAp && ap) aprovado = !!ap.aprovado_em;
+  }
+
   const rotuloPix = TIPOS_CHAVE_PIX.find((t) => t.valor === pagamento.pixTipo)?.rotulo;
 
   return (
@@ -140,6 +148,13 @@ async function Previa({ params, searchParams }: Pick<PageProps<"/painel/orcament
       </div>
 
       <AcoesPdf linkWhatsApp={linkWhatsApp} recemFinalizado={enviar === "1" && orcamento.status === "final"} />
+
+      {aprovado !== null && (
+        <div className="space-y-2 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 print:hidden">
+          {!aprovado && <p className="text-sm text-slate-600">O cliente aceitou? Marque aqui e as cobranças vão para o Financeiro.</p>}
+          <BotaoAprovar id={orcamento.id} aprovado={aprovado} />
+        </div>
+      )}
 
       {apresentacaoAntes && paginas.length > 0 && <PaginasApresentacao paginas={paginas} />}
 

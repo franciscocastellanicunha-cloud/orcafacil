@@ -8,6 +8,7 @@ import { formatarData, listarOrcamentos } from "@/lib/orcamento/dados";
 import { createClient } from "@/lib/supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CartaoHoje } from "./cartao-hoje";
+import { AlertaCobrancas } from "./financeiro/alerta-cobrancas";
 import { SeloStatus } from "./orcamentos/selo-status";
 
 export const metadata = { title: "Painel | OrçaFácil" };
@@ -86,6 +87,7 @@ async function ConteudoPainel({ searchParams }: Pick<PageProps<"/painel">, "sear
         )
       )}
 
+      <AlertaCobrancas supabase={supabase} usuarioId={user.id} />
       <CartaoHoje supabase={supabase} usuarioId={user.id} />
 
       <UltimosOrcamentos supabase={supabase} usuarioId={user.id} />
