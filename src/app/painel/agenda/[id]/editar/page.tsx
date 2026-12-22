@@ -11,7 +11,7 @@ export const metadata = { title: "Editar compromisso | OrçaFácil" };
 // /painel/agenda/ID/editar?remarcar=1 -> remarcar (status vira "Remarcado")
 export default function EditarCompromissoPage({ params, searchParams }: PageProps<"/painel/agenda/[id]/editar">) {
   return (
-    <Suspense fallback={<p className="text-slate-500">Carregando...</p>}>
+    <Suspense fallback={<p className="text-slate-600">Carregando...</p>}>
       <Conteudo params={params} searchParams={searchParams} />
     </Suspense>
   );

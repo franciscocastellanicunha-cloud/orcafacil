@@ -66,11 +66,11 @@ export function AvisoLembretes() {
             <button
               type="button"
               onClick={permitir}
-              className="min-h-10 rounded-lg bg-blue-700 px-3 font-semibold text-white hover:bg-blue-800"
+              className="min-h-11 rounded-lg bg-blue-700 px-3 font-semibold text-white hover:bg-blue-800"
             >
               Ativar avisos
             </button>
-            <button type="button" onClick={adiar} className="min-h-10 rounded-lg px-3 font-medium text-blue-800 hover:bg-blue-100">
+            <button type="button" onClick={adiar} className="min-h-11 rounded-lg px-3 font-medium text-blue-800 hover:bg-blue-100">
               Agora não
             </button>
           </div>

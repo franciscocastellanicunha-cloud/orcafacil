@@ -22,7 +22,7 @@ export default function OrcamentosPage() {
           + Novo orçamento
         </Link>
       </div>
-      <Suspense fallback={<p className="text-slate-500">Carregando...</p>}>
+      <Suspense fallback={<p className="text-slate-600">Carregando...</p>}>
         <Lista />
       </Suspense>
     </div>
@@ -53,7 +53,7 @@ async function Lista() {
       <div className="rounded-2xl bg-white p-8 text-center shadow-sm ring-1 ring-slate-200">
         <p className="text-4xl">📝</p>
         <p className="mt-2 font-semibold text-slate-900">Nenhum orçamento ainda</p>
-        <p className="mb-4 text-sm text-slate-500">Crie o primeiro em menos de um minuto.</p>
+        <p className="mb-4 text-sm text-slate-600">Crie o primeiro em menos de um minuto.</p>
         <Link
           href="/painel/orcamentos/novo"
           className="inline-flex min-h-11 items-center rounded-lg bg-blue-700 px-5 font-semibold text-white hover:bg-blue-800"
@@ -74,7 +74,7 @@ async function Lista() {
           >
             <div className="min-w-0">
               <p className="truncate font-semibold text-slate-900">{o.clienteNome || "Cliente sem nome"}</p>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-slate-600">
                 {formatarData(o.data)} · {o.itens.length} {o.itens.length === 1 ? "item" : "itens"}
                 {o.modo === "valor_fechado" && " · valor fechado"}
               </p>

@@ -31,7 +31,7 @@ export function Campo({ label, name, dica, ...props }: CampoProps) {
         className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20"
         {...props}
       />
-      {dica && <span className="mt-1 block text-xs text-slate-500">{dica}</span>}
+      {dica && <span className="mt-1 block text-xs text-slate-600">{dica}</span>}
     </label>
   );
 }
@@ -96,7 +96,7 @@ function GoogleSubmit() {
 
 export function Divisor() {
   return (
-    <div className="flex items-center gap-3 text-xs uppercase text-slate-400">
+    <div className="flex items-center gap-3 text-xs uppercase text-slate-500">
       <span className="h-px flex-1 bg-slate-200" />
       ou
       <span className="h-px flex-1 bg-slate-200" />

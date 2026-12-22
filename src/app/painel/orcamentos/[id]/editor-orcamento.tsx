@@ -231,7 +231,7 @@ export function EditorOrcamento({
             📅 Agendar serviço
           </Link>
           {pendente ? (
-            <span className="self-center text-sm text-slate-500">Salve para ver como o cliente vê</span>
+            <span className="self-center text-sm text-slate-600">Salve para ver como o cliente vê</span>
           ) : (
             <Link
               href={`/painel/orcamentos/${orcamento.id}/previa`}
@@ -302,7 +302,7 @@ export function EditorOrcamento({
             <label className="flex min-h-11 cursor-pointer items-center gap-3">
               <input type="radio" checked={usarSoma} onChange={() => setUsarSoma(true)} className="h-5 w-5 accent-blue-700" />
               <span className="text-slate-800">
-                Usar a soma dos itens <span className="text-slate-500">({formatarDinheiro(soma)})</span>
+                Usar a soma dos itens <span className="text-slate-600">({formatarDinheiro(soma)})</span>
               </span>
             </label>
             <label className="flex min-h-11 cursor-pointer items-center gap-3">
@@ -312,7 +312,7 @@ export function EditorOrcamento({
             {!usarSoma && (
               <div>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">R$</span>
+                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-600">R$</span>
                   <input
                     value={valorFechadoTexto}
                     onChange={(e) => setValorFechadoTexto(e.target.value.replace(/[^\d.,]/g, ""))}
@@ -343,7 +343,7 @@ export function EditorOrcamento({
         <h2 className="font-semibold text-slate-900">Itens</h2>
 
         {itens.length === 0 && editando !== "novo" && (
-          <p className="rounded-xl border-2 border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
+          <p className="rounded-xl border-2 border-dashed border-slate-300 p-6 text-center text-sm text-slate-600">
             Nenhum item ainda. Toque em &quot;+ Adicionar item&quot;.
           </p>
         )}
@@ -387,7 +387,7 @@ export function EditorOrcamento({
                             </span>
                           )}
                         </p>
-                        <p className="text-sm text-slate-500">
+                        <p className="text-sm text-slate-600">
                           {quantidadeComUnidade(item.quantidadeMil, item.unidade, "curta")} ×{" "}
                           {item.valorUnitarioCentavos === null ? "sem preço" : formatarDinheiro(item.valorUnitarioCentavos)}
                         </p>
@@ -414,7 +414,7 @@ export function EditorOrcamento({
                     {/* Materiais sugeridos deste serviço (só sugestão; nada entra sem marcar). */}
                     {sugestoes &&
                       (sugestoes.materiais.length === 0 ? (
-                        <p className="mt-2 text-sm text-slate-500">Este serviço normalmente não usa material.</p>
+                        <p className="mt-2 text-sm text-slate-600">Este serviço normalmente não usa material.</p>
                       ) : painelAberto ? (
                         <div className="mt-2 rounded-lg bg-slate-50 p-3 ring-1 ring-slate-200">
                           <p className="mb-1 text-sm font-semibold text-slate-900">🧰 Materiais sugeridos</p>
@@ -519,7 +519,7 @@ export function EditorOrcamento({
           )}
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-medium uppercase text-slate-500">
+              <p className="text-xs font-medium uppercase text-slate-600">
                 Total{modo === "valor_fechado" && " (valor fechado)"}
               </p>
               <p className="text-2xl font-bold text-slate-900">{formatarDinheiro(total)}</p>

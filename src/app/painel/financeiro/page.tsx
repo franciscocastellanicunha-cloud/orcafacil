@@ -36,7 +36,7 @@ export default function FinanceiroPage() {
         </Link>
       </div>
       <AbasFinanceiro />
-      <Suspense fallback={<p className="text-slate-500">Carregando...</p>}>
+      <Suspense fallback={<p className="text-slate-600">Carregando...</p>}>
         <Resumo />
       </Suspense>
     </div>
@@ -46,9 +46,9 @@ export default function FinanceiroPage() {
 function Numero({ rotulo, valor, cor = "text-slate-900", extra }: { rotulo: string; valor: number; cor?: string; extra?: ReactNode }) {
   return (
     <div className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-      <p className="text-sm font-medium text-slate-500">{rotulo}</p>
+      <p className="text-sm font-medium text-slate-600">{rotulo}</p>
       <p className={`mt-1 text-2xl font-bold sm:text-3xl ${cor}`}>{formatarDinheiro(valor)}</p>
-      {extra && <p className="mt-1 text-xs text-slate-500">{extra}</p>}
+      {extra && <p className="mt-1 text-xs text-slate-600">{extra}</p>}
     </div>
   );
 }
@@ -154,7 +154,7 @@ async function Resumo() {
               Separe {formatarPercentual(ajustes.reservaCentesimos)} do que entrou para a reserva: <strong className="text-slate-900">{formatarDinheiro(reserva)}</strong> (imposto, ferramenta nova e meses fracos).
             </p>
           ) : (
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-slate-600">
               Dica: defina em <Link href="/painel/financeiro/ajustes" className="font-medium text-blue-700 hover:underline">Ajustes</Link> quantos % de cada recebimento guardar como reserva.
             </p>
           )}
@@ -178,7 +178,7 @@ async function Resumo() {
               </p>
             </>
           ) : (
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-slate-600">
               Quanto você quer ganhar por mês? Defina em <Link href="/painel/financeiro/ajustes" className="font-medium text-blue-700 hover:underline">Ajustes</Link>.
             </p>
           )}

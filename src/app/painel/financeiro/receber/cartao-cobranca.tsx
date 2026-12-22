@@ -103,7 +103,7 @@ export function CartaoCobranca({
             {c.clienteNome || "Cliente sem nome"}
           </Link>
           <p className="text-sm text-slate-600">{rotulo}</p>
-          <p className={`text-sm ${status === "atrasado" ? "font-semibold text-red-700" : "text-slate-500"}`}>
+          <p className={`text-sm ${status === "atrasado" ? "font-semibold text-red-700" : "text-slate-600"}`}>
             {c.vencimento ? `${status === "atrasado" ? "Venceu" : "Vence"} em ${formatarData(c.vencimento)}` : "Sem data de vencimento"}
           </p>
         </div>
@@ -120,13 +120,13 @@ export function CartaoCobranca({
             <li key={p.id} className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-slate-700">
                 ✓ {formatarData(p.data)} · {formatarDinheiro(p.valorCentavos)} · {rotuloFormaRecebimento(p.forma)}
-                {p.taxaCentavos > 0 && <span className="text-slate-500"> (taxa {formatarDinheiro(p.taxaCentavos)}, entrou {formatarDinheiro(p.valorCentavos - p.taxaCentavos)})</span>}
+                {p.taxaCentavos > 0 && <span className="text-slate-600"> (taxa {formatarDinheiro(p.taxaCentavos)}, entrou {formatarDinheiro(p.valorCentavos - p.taxaCentavos)})</span>}
               </span>
               <span className="flex items-center">
-                <Link href={`/painel/financeiro/recibo/${p.id}`} className="flex min-h-10 items-center rounded-lg px-2 font-semibold text-blue-700 hover:bg-blue-50">
+                <Link href={`/painel/financeiro/recibo/${p.id}`} className="flex min-h-11 items-center rounded-lg px-2 font-semibold text-blue-700 hover:bg-blue-50">
                   Recibo
                 </Link>
-                <button type="button" onClick={() => apagarPagamento(p.id)} disabled={ocupado} aria-label="Apagar pagamento" className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-red-700">
+                <button type="button" onClick={() => apagarPagamento(p.id)} disabled={ocupado} aria-label="Apagar pagamento" className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-red-700">
                   ✕
                 </button>
               </span>
@@ -189,7 +189,7 @@ export function CartaoCobranca({
             </p>
           )}
           {(forma === "credito" || forma === "debito") && taxa === 0 && (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-600">
               Para descontar a taxa da maquininha, informe as taxas em <Link href="/painel/financeiro/ajustes" className="font-medium text-blue-700 hover:underline">Ajustes</Link>.
             </p>
           )}

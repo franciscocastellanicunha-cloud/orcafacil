@@ -19,11 +19,11 @@ export function CartaoCompromisso({ c }: { c: Compromisso }) {
         {horaFalada(c.hora)}
       </span>
       <span className="min-w-0 flex-1 py-2.5 pr-3">
-        <span className={`block truncate font-semibold ${apagado ? "text-slate-400 line-through" : "text-slate-900"}`}>
+        <span className={`block truncate font-semibold ${apagado ? "text-slate-500 line-through" : "text-slate-900"}`}>
           {infoTipo(c.tipo).icone} {c.titulo}
         </span>
         {(c.clienteNome || endereco) && (
-          <span className="block truncate text-sm text-slate-500">
+          <span className="block truncate text-sm text-slate-600">
             {[c.clienteNome, endereco].filter(Boolean).join(" · ")}
           </span>
         )}

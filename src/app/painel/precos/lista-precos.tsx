@@ -16,7 +16,7 @@ export function ListaPrecos({ precos }: { precos: PrecoLembrado[] }) {
 
   if (!precos.length) {
     return (
-      <p className="rounded-xl border-2 border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
+      <p className="rounded-xl border-2 border-dashed border-slate-300 p-6 text-center text-sm text-slate-600">
         Nenhum preço guardado ainda. Quando você colocar o preço de um material num orçamento e salvar, ele aparece aqui.
       </p>
     );
@@ -32,7 +32,7 @@ export function ListaPrecos({ precos }: { precos: PrecoLembrado[] }) {
         aria-label="Buscar material"
         className={inputBase}
       />
-      {visiveis.length === 0 && <p className="p-2 text-sm text-slate-500">Nenhum material com esse nome.</p>}
+      {visiveis.length === 0 && <p className="p-2 text-sm text-slate-600">Nenhum material com esse nome.</p>}
       <ul className="space-y-2">
         {visiveis.map((p) => (
           <LinhaPreco key={p.chave} p={p} />
@@ -77,12 +77,12 @@ function LinhaPreco({ p }: { p: PrecoLembrado }) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-medium text-slate-900">{p.nome}</p>
-          <p className="text-xs text-slate-500">Atualizado em {dataDoPreco(p.atualizadoEm)}</p>
+          <p className="text-xs text-slate-600">Atualizado em {dataDoPreco(p.atualizadoEm)}</p>
         </div>
         {!editando && (
           <p className="shrink-0 font-semibold text-slate-900">
             {formatarDinheiro(p.precoCentavos)}
-            <span className="text-sm font-normal text-slate-500">/{u.abrev}</span>
+            <span className="text-sm font-normal text-slate-600">/{u.abrev}</span>
           </p>
         )}
       </div>
@@ -90,7 +90,7 @@ function LinhaPreco({ p }: { p: PrecoLembrado }) {
       {editando ? (
         <div className="mt-2 flex gap-2">
           <div className="relative flex-1">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">R$</span>
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-600">R$</span>
             <input
               value={texto}
               onChange={(e) => setTexto(e.target.value.replace(/[^\d.,]/g, ""))}

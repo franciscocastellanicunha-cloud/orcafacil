@@ -61,16 +61,16 @@ function Tela({ despesas, obras, hoje, abrirNova, obraInicial }: Props) {
         </span>
         <button type="button" onClick={() => setEditando(d)} className="min-w-0 flex-1 text-left">
           <span className="block truncate font-medium text-slate-900">{d.descricao || cat.rotulo}</span>
-          <span className="block truncate text-xs text-slate-500">
+          <span className="block truncate text-xs text-slate-600">
             {formatarData(d.data)} · {cat.rotulo}
             {d.ajudante && ` · ${d.ajudante}`}
             {nomeObra(d.orcamentoId) && ` · Obra: ${nomeObra(d.orcamentoId)}`}
             {!d.pago && d.vencimento && ` · vence ${formatarData(d.vencimento)}`}
           </span>
         </button>
-        <span className={`shrink-0 font-semibold ${d.categoria === "retirada" ? "text-slate-500" : "text-slate-900"}`}>{formatarDinheiro(d.valorCentavos)}</span>
+        <span className={`shrink-0 font-semibold ${d.categoria === "retirada" ? "text-slate-600" : "text-slate-900"}`}>{formatarDinheiro(d.valorCentavos)}</span>
         {acao && (
-          <button type="button" onClick={acao.onClick} disabled={ocupado} className="min-h-10 shrink-0 rounded-lg bg-green-700 px-3 text-xs font-semibold text-white disabled:opacity-60">
+          <button type="button" onClick={acao.onClick} disabled={ocupado} className="min-h-11 shrink-0 rounded-lg bg-green-700 px-3 text-xs font-semibold text-white disabled:opacity-60">
             {acao.rotulo}
           </button>
         )}
@@ -129,7 +129,7 @@ function Tela({ despesas, obras, hoje, abrirNova, obraInicial }: Props) {
         </section>
       )}
 
-      {despesas.length === 0 && !editando && <p className="text-sm text-slate-500">Nenhuma despesa registrada ainda.</p>}
+      {despesas.length === 0 && !editando && <p className="text-sm text-slate-600">Nenhuma despesa registrada ainda.</p>}
 
       {[...porMes].map(([mes, lista]) => {
         const negocio = lista.filter((d) => d.pago && d.categoria !== "retirada").reduce((s, d) => s + d.valorCentavos, 0);
@@ -226,7 +226,7 @@ function FormDespesa({
             </button>
           ))}
         </div>
-        {categoria === "retirada" && <p className="mt-2 text-xs text-slate-500">Retirada é o dinheiro que você tira para você: não entra como gasto do negócio.</p>}
+        {categoria === "retirada" && <p className="mt-2 text-xs text-slate-600">Retirada é o dinheiro que você tira para você: não entra como gasto do negócio.</p>}
       </fieldset>
 
       <div className="grid grid-cols-2 gap-3">

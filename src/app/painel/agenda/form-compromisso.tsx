@@ -21,7 +21,7 @@ function Chip({ ativo, onClick, children }: { ativo: boolean; onClick: () => voi
       type="button"
       onClick={onClick}
       aria-pressed={ativo}
-      className={`min-h-10 rounded-full border px-3 text-sm font-medium transition ${
+      className={`min-h-11 rounded-full border px-3 text-sm font-medium transition ${
         ativo ? "border-blue-700 bg-blue-700 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
       }`}
     >
@@ -106,7 +106,7 @@ function Formulario({ id, inicial, modo, orcamentos }: Props) {
           ← Voltar
         </Link>
         <h1 className="mt-1 text-2xl font-bold text-slate-900">{titulos[modo]}</h1>
-        {modo === "remarcar" && <p className="text-sm text-slate-500">Escolha a nova data e hora.</p>}
+        {modo === "remarcar" && <p className="text-sm text-slate-600">Escolha a nova data e hora.</p>}
       </div>
 
       {/* O essencial primeiro */}

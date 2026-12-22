@@ -19,7 +19,7 @@ function Bloco({ titulo, dica, children }: { titulo: string; dica: string; child
     <section className="space-y-3 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
       <div>
         <h2 className="text-lg font-semibold text-slate-900">{titulo}</h2>
-        <p className="text-sm text-slate-500">{dica}</p>
+        <p className="text-sm text-slate-600">{dica}</p>
       </div>
       {children}
     </section>

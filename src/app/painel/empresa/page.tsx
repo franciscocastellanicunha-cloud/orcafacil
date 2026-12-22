@@ -23,7 +23,7 @@ export default function DadosEmpresaPage() {
       </div>
 
       <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-        <Suspense fallback={<p className="text-slate-500">Carregando...</p>}>
+        <Suspense fallback={<p className="text-slate-600">Carregando...</p>}>
           <Conteudo />
         </Suspense>
       </section>

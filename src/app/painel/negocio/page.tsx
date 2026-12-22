@@ -12,7 +12,7 @@ export default function MeuNegocioPage() {
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-bold text-slate-900">Meu negócio</h1>
-      <Suspense fallback={<p className="text-slate-500">Carregando...</p>}>
+      <Suspense fallback={<p className="text-slate-600">Carregando...</p>}>
         <Conteudo />
       </Suspense>
     </div>
@@ -27,10 +27,10 @@ function Opcao({ href, icone, titulo, texto, extra }: { href: string; icone: str
       </span>
       <span className="min-w-0 flex-1">
         <span className="block font-semibold text-slate-900">{titulo}</span>
-        <span className="block text-sm text-slate-500">{texto}</span>
+        <span className="block text-sm text-slate-600">{texto}</span>
         {extra}
       </span>
-      <span className="text-slate-400" aria-hidden>
+      <span className="text-slate-500" aria-hidden>
         ›
       </span>
     </Link>
@@ -76,7 +76,7 @@ async function Conteudo() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="px-1 text-sm font-semibold uppercase tracking-wide text-slate-500">Meus preços</h2>
+        <h2 className="px-1 text-sm font-semibold uppercase tracking-wide text-slate-600">Meus preços</h2>
         <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
           <Opcao href="/painel/servicos" icone="🛠️" titulo="Serviços" texto="Seus preços Simples, Médio e Complexo de cada serviço" />
           <Opcao href="/painel/precos" icone="🧰" titulo="Materiais" texto="O último preço que você usou em cada material" />
@@ -84,7 +84,7 @@ async function Conteudo() {
       </section>
 
       <section className="rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
-        <p className="px-4 pt-3 text-sm text-slate-500">Conectado como {user.email}</p>
+        <p className="px-4 pt-3 text-sm text-slate-600">Conectado como {user.email}</p>
         <form action={sair} className="p-2">
           <button className="min-h-12 w-full rounded-lg px-3 text-left font-medium text-red-700 hover:bg-red-50">Sair da conta</button>
         </form>

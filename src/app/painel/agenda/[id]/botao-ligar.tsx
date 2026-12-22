@@ -12,7 +12,7 @@ export function BotaoLigar({ link, numero }: { link: string | null; numero: stri
 
   if (!link) {
     return (
-      <span className={`${classe} bg-slate-100 text-slate-400`} title="Falta o telefone do cliente">
+      <span className={`${classe} bg-slate-100 text-slate-500`} title="Falta o telefone do cliente">
         <span className="text-xl opacity-50" aria-hidden>
           📞
         </span>
@@ -53,7 +53,7 @@ export function BotaoLigar({ link, numero }: { link: string | null; numero: stri
             className="w-full max-w-sm rounded-2xl bg-white p-5 text-center shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="text-sm text-slate-500">Ligue do seu celular para</p>
+            <p className="text-sm text-slate-600">Ligue do seu celular para</p>
             <p className="mt-1 text-3xl font-bold tracking-wide text-slate-900">{numero}</p>
             <div className="mt-4 space-y-2">
               <button type="button" onClick={copiar} className="min-h-12 w-full rounded-lg bg-blue-700 font-semibold text-white hover:bg-blue-800">

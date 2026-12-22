@@ -18,7 +18,7 @@ const ABAS = [
 export function AbasFinanceiro() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Financeiro" className="grid grid-cols-4 rounded-lg bg-slate-200 p-1 text-sm font-medium">
+    <nav aria-label="Financeiro" className="grid grid-cols-4 rounded-lg bg-slate-200 p-1 text-[0.9rem] font-semibold leading-tight">
       {ABAS.map((a) => {
         const ativa = a.href === "/painel/financeiro" ? pathname === a.href : pathname?.startsWith(a.href);
         return (
@@ -26,7 +26,7 @@ export function AbasFinanceiro() {
             key={a.href}
             href={a.href}
             aria-current={ativa ? "page" : undefined}
-            className={`flex min-h-10 items-center justify-center rounded-md text-center ${ativa ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"}`}
+            className={`flex min-h-11 items-center justify-center rounded-md px-0.5 text-center ${ativa ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"}`}
           >
             {a.rotulo}
           </Link>
@@ -82,7 +82,7 @@ export function BotaoAprovar({ id, aprovado, compacto = false }: { id: string; a
           <Link href="/painel/financeiro/receber" className="text-sm font-medium text-blue-700 hover:underline">
             Ver cobranças →
           </Link>
-          <button type="button" onClick={desfazer} disabled={ocupado} className="min-h-11 rounded-lg px-2 text-sm text-slate-500 hover:bg-slate-100">
+          <button type="button" onClick={desfazer} disabled={ocupado} className="min-h-11 rounded-lg px-2 text-sm text-slate-600 hover:bg-slate-100">
             Desfazer
           </button>
         </div>

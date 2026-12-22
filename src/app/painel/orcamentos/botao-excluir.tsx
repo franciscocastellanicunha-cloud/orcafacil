@@ -25,7 +25,7 @@ export function BotaoExcluirOrcamento({ id, nome }: { id: string; nome: string }
         disabled={excluindo}
         aria-label={`Excluir o orçamento de ${nome}`}
         title="Excluir orçamento"
-        className="flex h-11 w-11 items-center justify-center rounded-lg text-lg text-slate-400 transition hover:bg-red-50 hover:text-red-700 disabled:cursor-wait disabled:opacity-50"
+        className="flex h-11 w-11 items-center justify-center rounded-lg text-lg text-slate-500 transition hover:bg-red-50 hover:text-red-700 disabled:cursor-wait disabled:opacity-50"
       >
         {excluindo ? "…" : "🗑"}
       </button>

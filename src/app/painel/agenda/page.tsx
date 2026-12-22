@@ -16,7 +16,7 @@ const ehData = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{
 
 export default function AgendaPage({ searchParams }: PageProps<"/painel/agenda">) {
   return (
-    <Suspense fallback={<p className="text-slate-500">Carregando agenda...</p>}>
+    <Suspense fallback={<p className="text-slate-600">Carregando agenda...</p>}>
       <Conteudo searchParams={searchParams} />
     </Suspense>
   );
@@ -125,7 +125,7 @@ async function VisaoProximos({ userId, hoje }: { userId: string; hoje: string })
     <div className="space-y-5">
       {grupos.map((g) => (
         <section key={g.data}>
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">{g.rotulo}</h2>
+          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-600">{g.rotulo}</h2>
           <ListaDoDia itens={g.itens} />
         </section>
       ))}
@@ -149,7 +149,7 @@ async function VisaoSemana({ userId, hoje, dia }: { userId: string; hoje: string
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-1">
-        <Link href={link(somarDias(inicio, -7))} aria-label="Semana anterior" className="flex h-11 w-8 shrink-0 items-center justify-center rounded-lg text-xl text-slate-500 hover:bg-slate-200">
+        <Link href={link(somarDias(inicio, -7))} aria-label="Semana anterior" className="flex h-11 w-8 shrink-0 items-center justify-center rounded-lg text-xl text-slate-600 hover:bg-slate-200">
           ‹
         </Link>
         <div className="grid flex-1 grid-cols-7 gap-1">
@@ -172,13 +172,13 @@ async function VisaoSemana({ userId, hoje, dia }: { userId: string; hoje: string
             );
           })}
         </div>
-        <Link href={link(somarDias(inicio, 7))} aria-label="Próxima semana" className="flex h-11 w-8 shrink-0 items-center justify-center rounded-lg text-xl text-slate-500 hover:bg-slate-200">
+        <Link href={link(somarDias(inicio, 7))} aria-label="Próxima semana" className="flex h-11 w-8 shrink-0 items-center justify-center rounded-lg text-xl text-slate-600 hover:bg-slate-200">
           ›
         </Link>
       </div>
 
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-600">
           {rotuloDoDia(dia, hoje)}
           {rotuloDoDia(dia, hoje) !== `${nomeCurtoDoDia(dia)}, ${diaMes(dia)}` && ` · ${diaMes(dia)}`}
         </h2>

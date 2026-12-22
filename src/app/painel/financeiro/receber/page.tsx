@@ -27,7 +27,7 @@ export default function ReceberPage() {
     <div className="space-y-4">
       <h1 className="text-2xl font-bold text-slate-900">Financeiro</h1>
       <AbasFinanceiro />
-      <Suspense fallback={<p className="text-slate-500">Carregando...</p>}>
+      <Suspense fallback={<p className="text-slate-600">Carregando...</p>}>
         <Lista />
       </Suspense>
     </div>
@@ -93,7 +93,7 @@ async function Lista() {
               <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
                 <div>
                   <p className="font-semibold text-slate-900">{o.clienteNome || "Cliente sem nome"}</p>
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-slate-600">
                     {formatarData(o.data)} · {formatarDinheiro(o.totalCentavos)}
                   </p>
                 </div>
@@ -113,7 +113,7 @@ async function Lista() {
       {grupos.map((g) => {
         const lista = itens.filter((i) => g.status.includes(i.status));
         const doGrupo = g.status.includes("pago") ? lista.slice(-30).reverse() : lista;
-        if (!lista.length) return g.vazio && itens.length ? <p key={g.titulo} className="text-sm text-slate-500">{g.vazio}</p> : null;
+        if (!lista.length) return g.vazio && itens.length ? <p key={g.titulo} className="text-sm text-slate-600">{g.vazio}</p> : null;
         return (
           <section key={g.titulo} className="space-y-2">
             <h2 className={`font-semibold ${g.status.includes("atrasado") ? "text-red-700" : "text-slate-900"}`}>

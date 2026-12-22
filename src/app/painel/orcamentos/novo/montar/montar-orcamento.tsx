@@ -55,7 +55,7 @@ function lerQtd(texto: string, valorUnidade: string): { ok: true; valor: number 
 function DicaPreco({ p }: { p?: PrecoLembrado }) {
   if (!p) return null;
   return (
-    <span className="mt-0.5 block text-xs text-slate-500">
+    <span className="mt-0.5 block text-xs text-slate-600">
       Último preço usado: {formatarDinheiro(p.precoCentavos)} em {dataDoPreco(p.atualizadoEm)}
     </span>
   );
@@ -95,7 +95,7 @@ function CamposQtdPreco({
       <label className="block">
         <span className="mb-1 block text-xs font-medium text-slate-600">Preço por {u.singular}</span>
         <div className="relative">
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">R$</span>
+          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-600">R$</span>
           <input
             value={valores.precoTexto}
             onChange={(e) => onMudar({ precoTexto: e.target.value.replace(/[^\d.,]/g, "") })}
@@ -316,7 +316,7 @@ function Montagem({ ponto, catalogo, precos }: Props) {
                   ) : (
                     <span className="block text-sm text-slate-600">{qtd(m.quantidadeMil, m.dicas)}</span>
                   )}
-                  {m.observacoes.length > 0 && <span className="block text-xs text-slate-500">{m.observacoes.join(" · ")}</span>}
+                  {m.observacoes.length > 0 && <span className="block text-xs text-slate-600">{m.observacoes.join(" · ")}</span>}
                   {m.doCliente && (
                     <span className="mt-0.5 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
                       Geralmente do cliente
@@ -368,7 +368,7 @@ function Montagem({ ponto, catalogo, precos }: Props) {
           role="tab"
           aria-selected={etapa === 1}
           onClick={() => setEtapa(1)}
-          className={`min-h-10 rounded-md ${etapa === 1 ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"}`}
+          className={`min-h-11 rounded-md ${etapa === 1 ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"}`}
         >
           1. Serviços{escolhidos.length > 0 && ` (${escolhidos.length})`}
         </button>
@@ -377,7 +377,7 @@ function Montagem({ ponto, catalogo, precos }: Props) {
           role="tab"
           aria-selected={etapa === 2}
           onClick={irParaMateriais}
-          className={`min-h-10 rounded-md ${etapa === 2 ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"}`}
+          className={`min-h-11 rounded-md ${etapa === 2 ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"}`}
         >
           2. Materiais{totalMateriais > 0 && ` (${totalMateriais})`}
         </button>
@@ -400,7 +400,7 @@ function Montagem({ ponto, catalogo, precos }: Props) {
 
           {agruparPorCategoria(catalogo, busca).map(([categoria, lista]) => (
             <div key={categoria}>
-              <p className="px-1 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{categoria}</p>
+              <p className="px-1 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-600">{categoria}</p>
               <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
                 {lista.map((s) => {
                   const e = escolhas.find((x) => x.servicoId === s.id);
@@ -426,7 +426,7 @@ function Montagem({ ponto, catalogo, precos }: Props) {
                           {e ? "✓" : ""}
                         </span>
                         <span className="min-w-0 flex-1 text-slate-900">{s.nome}</span>
-                        <span className="shrink-0 text-sm text-slate-500">
+                        <span className="shrink-0 text-sm text-slate-600">
                           {menor === maior ? dinheiroCurto(menor) : `${dinheiroCurto(menor)} a ${dinheiroCurto(maior).replace("R$ ", "")}`}/{u.abrev}
                         </span>
                       </button>
@@ -472,7 +472,7 @@ function Montagem({ ponto, catalogo, precos }: Props) {
             </div>
           ))}
 
-          <p className="text-center text-sm text-slate-500">
+          <p className="text-center text-sm text-slate-600">
             Serviço que não está na lista? Adicione depois, dentro do orçamento.
           </p>
           <form action={criarOrcamento} className="text-center">
@@ -498,12 +498,12 @@ function Montagem({ ponto, catalogo, precos }: Props) {
               <div key={servico.id}>
                 <h2 className="mb-1 px-1 text-sm font-semibold text-slate-800">
                   🛠️ {servico.nome}
-                  {q.ok && <span className="font-normal text-slate-500"> · {quantidadeComUnidade(q.valor, servico.unidade, "curta")}</span>}
+                  {q.ok && <span className="font-normal text-slate-600"> · {quantidadeComUnidade(q.valor, servico.unidade, "curta")}</span>}
                 </h2>
                 {doServico.length > 0 ? (
                   listaDeMateriais(doServico, false)
                 ) : (
-                  <p className="rounded-xl bg-white px-3 py-3 text-sm text-slate-500 ring-1 ring-slate-200">
+                  <p className="rounded-xl bg-white px-3 py-3 text-sm text-slate-600 ring-1 ring-slate-200">
                     {!temLista
                       ? "Sem sugestões de material para este serviço."
                       : emComum
@@ -512,7 +512,7 @@ function Montagem({ ponto, catalogo, precos }: Props) {
                   </p>
                 )}
                 {emComum > 0 && doServico.length > 0 && (
-                  <p className="px-1 pt-1 text-xs text-slate-500">
+                  <p className="px-1 pt-1 text-xs text-slate-600">
                     + {emComum} {emComum === 1 ? "material" : "materiais"} em &quot;Usados em mais de um serviço&quot;, abaixo.
                   </p>
                 )}
@@ -559,7 +559,7 @@ function Montagem({ ponto, catalogo, precos }: Props) {
                       role="radio"
                       aria-checked={l.unidade === x}
                       onClick={() => mudar({ unidade: x })}
-                      className={`min-h-10 rounded-full border px-3 text-sm font-medium ${
+                      className={`min-h-11 rounded-full border px-3 text-sm font-medium ${
                         l.unidade === x ? "border-blue-700 bg-blue-700 text-white" : "border-slate-300 bg-white text-slate-700"
                       }`}
                     >
@@ -660,10 +660,10 @@ function PrecoServico({
       <label className="block">
         <span className="mb-1 block text-xs font-medium text-slate-600">
           Seu preço por {u.singular}
-          {modo === "valor_fechado" && <span className="font-normal text-slate-500"> (opcional)</span>}
+          {modo === "valor_fechado" && <span className="font-normal text-slate-600"> (opcional)</span>}
         </span>
         <div className="relative">
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">R$</span>
+          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-600">R$</span>
           <input
             value={e.precoTexto}
             onChange={(ev) => onMudar({ precoTexto: ev.target.value.replace(/[^\d.,]/g, "") })}

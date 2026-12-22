@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { FUSO } from "@/lib/agenda/datas";
 import { buscarDadosEmpresa } from "@/lib/empresa";
 import { formatarDinheiro } from "@/lib/orcamento/calculos";
 import { totaisFinais } from "@/lib/orcamento/finalizacao";
@@ -13,12 +14,25 @@ import { SeloStatus } from "./orcamentos/selo-status";
 
 export const metadata = { title: "Painel | OrçaFácil" };
 
+// Atalhos do Início. O primeiro (o mais usado) fica em azul.
+const ATALHOS = [
+  { href: "/painel/orcamentos/novo", icone: "📄", rotulo: "Novo orçamento" },
+  { href: "/painel/agenda/novo", icone: "📅", rotulo: "Novo compromisso" },
+  { href: "/painel/financeiro/despesas?nova=1", icone: "🧾", rotulo: "Lançar gasto" },
+  { href: "/painel/financeiro/receber", icone: "💵", rotulo: "Recebi pagamento" },
+];
+
+// Ex.: "segunda-feira, 22 de dezembro" (sempre no horário de Brasília).
+function dataDeHoje() {
+  return new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: FUSO }).format(new Date());
+}
+
 // Primeira tela depois do login: o ponto de partida do dia.
 // O topo e o menu ficam em layout.tsx.
 export default function PainelPage({ searchParams }: PageProps<"/painel">) {
   return (
     // Os dados do usuário dependem da sessão, então carregam dentro do Suspense.
-    <Suspense fallback={<p className="text-slate-500">Carregando...</p>}>
+    <Suspense fallback={<p className="text-slate-600">Carregando...</p>}>
       <ConteudoPainel searchParams={searchParams} />
     </Suspense>
   );
@@ -47,30 +61,12 @@ async function ConteudoPainel({ searchParams }: Pick<PageProps<"/painel">, "sear
         </p>
       )}
 
-      <h1 className="text-2xl font-bold text-slate-900">Olá, {nome}!</h1>
-
-      {/* Ações principais */}
-      <div className="grid grid-cols-2 gap-3">
-        <Link
-          href="/painel/orcamentos/novo"
-          className="flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl bg-blue-700 p-3 text-center font-semibold text-white shadow-sm hover:bg-blue-800"
-        >
-          <span className="text-2xl" aria-hidden>
-            📄
-          </span>
-          + Novo orçamento
-        </Link>
-        <Link
-          href="/painel/agenda/novo"
-          className="flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl bg-white p-3 text-center font-semibold text-blue-700 shadow-sm ring-1 ring-slate-200 hover:ring-blue-300"
-        >
-          <span className="text-2xl" aria-hidden>
-            📅
-          </span>
-          + Novo compromisso
-        </Link>
+      <div>
+        <h1 className="text-2xl font-bold text-slate-900">Olá, {nome}!</h1>
+        <p className="text-slate-600 first-letter:uppercase">{dataDeHoje()}</p>
       </div>
 
+      {/* Avisos que pedem atenção vêm primeiro */}
       {!dados ? (
         <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-800">
           Perfil não encontrado. Rode o SQL de supabase/migrations no Supabase.
@@ -88,6 +84,27 @@ async function ConteudoPainel({ searchParams }: Pick<PageProps<"/painel">, "sear
       )}
 
       <AlertaCobrancas supabase={supabase} usuarioId={user.id} />
+
+      {/* Atalhos: os 4 lançamentos mais comuns do dia a dia, em botões grandes */}
+      <nav aria-label="Atalhos" className="grid grid-cols-2 gap-3">
+        {ATALHOS.map((a, i) => (
+          <Link
+            key={a.href}
+            href={a.href}
+            className={`flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl p-3 text-center font-semibold leading-tight shadow-sm ${
+              i === 0
+                ? "bg-blue-700 text-white hover:bg-blue-800"
+                : "bg-white text-slate-900 ring-1 ring-slate-200 hover:ring-blue-300"
+            }`}
+          >
+            <span className="text-3xl" aria-hidden>
+              {a.icone}
+            </span>
+            {a.rotulo}
+          </Link>
+        ))}
+      </nav>
+
       <CartaoHoje supabase={supabase} usuarioId={user.id} />
 
       <UltimosOrcamentos supabase={supabase} usuarioId={user.id} />
@@ -115,7 +132,7 @@ async function UltimosOrcamentos({ supabase, usuarioId }: { supabase: SupabaseCl
             <Link href={`/painel/orcamentos/${o.id}`} className="flex min-h-14 items-center justify-between gap-3 py-2 hover:bg-slate-50">
               <span className="min-w-0">
                 <span className="block truncate font-medium text-slate-900">{o.clienteNome || "Cliente sem nome"}</span>
-                <span className="block text-sm text-slate-500">{formatarData(o.data)}</span>
+                <span className="block text-sm text-slate-600">{formatarData(o.data)}</span>
               </span>
               <span className="shrink-0 text-right">
                 <span className="block font-semibold text-slate-900">

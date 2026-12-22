@@ -27,7 +27,7 @@ function Campo({
       {erro ? (
         <span className="mt-1 block text-xs text-red-700">{erro}</span>
       ) : (
-        dica && <span className="mt-1 block text-xs text-slate-500">{dica}</span>
+        dica && <span className="mt-1 block text-xs text-slate-600">{dica}</span>
       )}
     </label>
   );
@@ -134,7 +134,7 @@ export function EmpresaForm({ dados }: { dados: DadosEmpresa }) {
               // eslint-disable-next-line @next/next/no-img-element -- prévia local (blob:) ou imagem do Storage
               <img src={logoExibida} alt="Prévia da logo" className="h-full w-full object-contain" />
             ) : (
-              <span className="px-2 text-center text-xs text-slate-400">Sem logo</span>
+              <span className="px-2 text-center text-xs text-slate-500">Sem logo</span>
             )}
           </div>
           <div className="space-y-2">
@@ -160,7 +160,7 @@ export function EmpresaForm({ dados }: { dados: DadosEmpresa }) {
                 </button>
               )}
             </div>
-            <p className={`text-xs ${erroLogo || erros.logo ? "text-red-700" : "text-slate-500"}`}>
+            <p className={`text-xs ${erroLogo || erros.logo ? "text-red-700" : "text-slate-600"}`}>
               {erroLogo ?? erros.logo ?? "PNG, JPG ou JPEG, até 2 MB."}
             </p>
             {(arquivo || removerLogo) && (

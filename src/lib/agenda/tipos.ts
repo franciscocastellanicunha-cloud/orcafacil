@@ -15,7 +15,7 @@ export const STATUS = [
   { valor: "agendado", rotulo: "Agendado", barra: "bg-blue-600", selo: "bg-blue-100 text-blue-800" },
   { valor: "remarcado", rotulo: "Remarcado", barra: "bg-amber-500", selo: "bg-amber-100 text-amber-800" },
   { valor: "concluido", rotulo: "Concluído", barra: "bg-green-600", selo: "bg-green-100 text-green-800" },
-  { valor: "cancelado", rotulo: "Cancelado", barra: "bg-slate-300", selo: "bg-slate-100 text-slate-500" },
+  { valor: "cancelado", rotulo: "Cancelado", barra: "bg-slate-300", selo: "bg-slate-100 text-slate-600" },
 ] as const;
 export type StatusCompromisso = (typeof STATUS)[number]["valor"];
 

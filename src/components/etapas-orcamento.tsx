@@ -16,7 +16,7 @@ export function EtapasOrcamento({ atual, onIr, ocupado }: { atual: 1 | 2; onIr: 
           aria-current={atual === e.n ? "step" : undefined}
           disabled={ocupado}
           onClick={() => atual !== e.n && onIr(e.n)}
-          className={`min-h-10 rounded-md disabled:cursor-wait ${atual === e.n ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"}`}
+          className={`min-h-11 rounded-md disabled:cursor-wait ${atual === e.n ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"}`}
         >
           {e.n}. {e.rotulo}
         </button>

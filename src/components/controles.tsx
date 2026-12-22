@@ -28,7 +28,7 @@ export function Interruptor({
     >
       <span className="min-w-0 flex-1">
         <span className="block font-medium text-slate-900">{children}</span>
-        {dica && <span className="block text-sm text-slate-500">{dica}</span>}
+        {dica && <span className="block text-sm text-slate-600">{dica}</span>}
       </span>
       <span
         aria-hidden
@@ -61,7 +61,7 @@ export function Segmentado<T extends string>({
           role="radio"
           aria-checked={valor === o.valor}
           onClick={() => onMudar(o.valor)}
-          className={`min-h-10 min-w-12 flex-1 rounded-md px-3 text-sm font-semibold transition ${
+          className={`min-h-11 min-w-12 flex-1 rounded-md px-3 text-sm font-semibold transition ${
             valor === o.valor ? "bg-white text-blue-700 shadow-sm" : "text-slate-600 hover:text-slate-900"
           }`}
         >
@@ -95,7 +95,7 @@ export function CampoNumero({
   return (
     <div className="min-w-0 flex-1">
       <div className="relative">
-        {prefixo && <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">{prefixo}</span>}
+        {prefixo && <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-600">{prefixo}</span>}
         <input
           aria-label={rotulo}
           value={valor}
@@ -104,7 +104,7 @@ export function CampoNumero({
           placeholder={placeholder}
           className={`${inputBase} ${prefixo ? "pl-10" : ""} ${sufixo ? "pr-9" : ""} ${erro ? "border-red-400" : "border-slate-300"}`}
         />
-        {sufixo && <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500">{sufixo}</span>}
+        {sufixo && <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-600">{sufixo}</span>}
       </div>
       {erro && <span className="mt-1 block text-xs text-red-700">{erro}</span>}
     </div>

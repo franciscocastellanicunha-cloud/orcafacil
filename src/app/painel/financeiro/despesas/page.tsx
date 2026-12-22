@@ -13,7 +13,7 @@ export default function DespesasPage({ searchParams }: PageProps<"/painel/financ
     <div className="space-y-4">
       <h1 className="text-2xl font-bold text-slate-900">Financeiro</h1>
       <AbasFinanceiro />
-      <Suspense fallback={<p className="text-slate-500">Carregando...</p>}>
+      <Suspense fallback={<p className="text-slate-600">Carregando...</p>}>
         <Conteudo searchParams={searchParams} />
       </Suspense>
     </div>

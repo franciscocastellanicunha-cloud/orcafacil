@@ -33,7 +33,7 @@ export function AcoesPdf({ linkWhatsApp, recemFinalizado }: { linkWhatsApp: stri
           </p>
         )}
       </div>
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-slate-600">
         Em &quot;Salvar PDF&quot;, escolha <strong>Salvar como PDF</strong> como impressora. No WhatsApp, a mensagem já vai pronta: é só anexar o PDF salvo.
       </p>
     </div>

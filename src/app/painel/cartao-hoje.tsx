@@ -27,7 +27,7 @@ export async function CartaoHoje({ supabase, usuarioId }: { supabase: SupabaseCl
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-600">
           Nenhum compromisso hoje.{" "}
           <Link href="/painel/agenda/novo" className="font-medium text-blue-700 hover:underline">
             Agendar

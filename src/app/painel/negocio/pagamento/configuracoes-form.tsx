@@ -78,7 +78,7 @@ function Formulario({ config, paginas: paginasIniciais }: Props) {
       <section className="space-y-4 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
         <div>
           <h2 className="text-lg font-semibold text-slate-900">Padrões dos orçamentos</h2>
-          <p className="text-sm text-slate-500">Cada orçamento já começa assim. Dá para mudar só naquele orçamento.</p>
+          <p className="text-sm text-slate-600">Cada orçamento já começa assim. Dá para mudar só naquele orçamento.</p>
         </div>
         <label className="block">
           <span className="mb-1 block text-sm font-medium text-slate-700">Validade padrão (dias)</span>

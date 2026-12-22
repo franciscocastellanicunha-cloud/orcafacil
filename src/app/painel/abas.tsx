@@ -70,11 +70,11 @@ function Abas({ pathname }: { pathname: string | null }) {
                 key={aba.href}
                 href={aba.href}
                 aria-current={ativa ? "page" : undefined}
-                className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs font-medium ${
-                  ativa ? "text-blue-700" : "text-slate-500"
+                className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-[0.78rem] font-semibold leading-tight ${
+                  ativa ? "bg-blue-50 text-blue-700" : "text-slate-700"
                 }`}
               >
-                <span className={`text-xl ${ativa ? "" : "opacity-70"}`} aria-hidden>
+                <span className={`text-2xl ${ativa ? "" : "opacity-80"}`} aria-hidden>
                   {aba.icone}
                 </span>
                 {aba.rotulo}

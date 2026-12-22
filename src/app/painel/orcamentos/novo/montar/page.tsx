@@ -12,7 +12,7 @@ export const metadata = { title: "Novo orçamento | OrçaFácil" };
 // /painel/orcamentos/novo/montar?ponto=ponto|empreita|metro_quadrado
 export default function MontarOrcamentoPage({ searchParams }: PageProps<"/painel/orcamentos/novo/montar">) {
   return (
-    <Suspense fallback={<p className="text-slate-500">Carregando serviços...</p>}>
+    <Suspense fallback={<p className="text-slate-600">Carregando serviços...</p>}>
       <Conteudo searchParams={searchParams} />
     </Suspense>
   );

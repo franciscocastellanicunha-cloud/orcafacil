@@ -17,7 +17,7 @@ export default function AjustesPage() {
         </Link>
         <h1 className="mt-1 text-2xl font-bold text-slate-900">Ajustes do financeiro</h1>
       </div>
-      <Suspense fallback={<p className="text-slate-500">Carregando...</p>}>
+      <Suspense fallback={<p className="text-slate-600">Carregando...</p>}>
         <Conteudo />
       </Suspense>
     </div>

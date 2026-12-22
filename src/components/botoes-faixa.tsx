@@ -45,7 +45,7 @@ export function BotoesFaixa({
                     : "border-slate-300 bg-white text-slate-700 hover:border-slate-400"
                 }`}
               >
-                <span className={`text-xs ${ativa ? "text-blue-100" : "text-slate-500"}`}>
+                <span className={`text-xs ${ativa ? "text-blue-100" : "text-slate-600"}`}>
                   {rotulo}
                   {ativa && " ✓"}
                 </span>
@@ -61,7 +61,7 @@ export function BotoesFaixa({
             aria-expanded={dicaAberta}
             aria-label="Quando usar cada faixa"
             className={`flex min-h-11 w-9 shrink-0 items-center justify-center rounded-lg text-lg transition ${
-              dicaAberta ? "bg-slate-200 text-slate-800" : "text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+              dicaAberta ? "bg-slate-200 text-slate-800" : "text-slate-500 hover:bg-slate-100 hover:text-slate-600"
             }`}
           >
             ⓘ

@@ -12,7 +12,7 @@ export const metadata = { title: "Lucro da obra | OrçaFácil" };
 
 export default function ObraPage({ params }: PageProps<"/painel/financeiro/obras/[id]">) {
   return (
-    <Suspense fallback={<p className="text-slate-500">Carregando...</p>}>
+    <Suspense fallback={<p className="text-slate-600">Carregando...</p>}>
       <Conteudo params={params} />
     </Suspense>
   );
@@ -42,7 +42,7 @@ async function Conteudo({ params }: Pick<PageProps<"/painel/financeiro/obras/[id
           ← Obras
         </Link>
         <h1 className="mt-1 text-2xl font-bold text-slate-900">{obra.clienteNome || "Cliente sem nome"}</h1>
-        <p className="text-sm text-slate-500">Aprovada em {formatarData(obra.aprovadoEm)}</p>
+        <p className="text-sm text-slate-600">Aprovada em {formatarData(obra.aprovadoEm)}</p>
       </div>
 
       <section className="space-y-2 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
@@ -77,14 +77,14 @@ async function Conteudo({ params }: Pick<PageProps<"/painel/financeiro/obras/[id
       <section className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
         <h2 className="font-semibold text-slate-900">Gastos desta obra</h2>
         {despesas.length === 0 ? (
-          <p className="mt-1 text-sm text-slate-500">Nenhum gasto lançado. Lance material, combustível e ajudante para saber quanto sobrou.</p>
+          <p className="mt-1 text-sm text-slate-600">Nenhum gasto lançado. Lance material, combustível e ajudante para saber quanto sobrou.</p>
         ) : (
           <ul className="mt-1 divide-y divide-slate-100 text-sm">
             {despesas.map((d) => (
               <li key={d.id} className="flex justify-between gap-2 py-2">
                 <span>
                   {categoriaDespesa(d.categoria).icone} {d.descricao || categoriaDespesa(d.categoria).rotulo}
-                  <span className="block text-xs text-slate-500">{formatarData(d.data)}</span>
+                  <span className="block text-xs text-slate-600">{formatarData(d.data)}</span>
                 </span>
                 <span className="font-medium">{formatarDinheiro(d.valorCentavos)}</span>
               </li>

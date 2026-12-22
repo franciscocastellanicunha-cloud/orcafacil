@@ -15,7 +15,7 @@ export default function ObrasPage() {
     <div className="space-y-4">
       <h1 className="text-2xl font-bold text-slate-900">Financeiro</h1>
       <AbasFinanceiro />
-      <Suspense fallback={<p className="text-slate-500">Carregando...</p>}>
+      <Suspense fallback={<p className="text-slate-600">Carregando...</p>}>
         <Lista />
       </Suspense>
     </div>
@@ -53,7 +53,7 @@ async function Lista() {
 
       {comCusto.length > 0 && cobradoTotal > 0 && (
         <div className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-          <p className="text-sm text-slate-500">Nas obras com gastos lançados, sobrou em média</p>
+          <p className="text-sm text-slate-600">Nas obras com gastos lançados, sobrou em média</p>
           <p className="text-3xl font-bold text-green-700">{Math.round((lucroTotal / cobradoTotal) * 100)}%</p>
           <p className="text-sm text-slate-600">{formatarDinheiro(lucroTotal)} de lucro em {formatarDinheiro(cobradoTotal)} cobrados.</p>
         </div>
@@ -70,7 +70,7 @@ async function Lista() {
               <Link href={`/painel/financeiro/obras/${o.id}`} className="flex items-center justify-between gap-3 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50">
                 <span className="min-w-0">
                   <span className="block truncate font-semibold text-slate-900">{o.clienteNome || "Cliente sem nome"}</span>
-                  <span className="block text-sm text-slate-500">
+                  <span className="block text-sm text-slate-600">
                     Aprovada em {formatarData(o.aprovadoEm)} · cobrado {formatarDinheiro(l.cobradoCentavos)}
                   </span>
                 </span>
@@ -78,10 +78,10 @@ async function Lista() {
                   {l.custosCentavos > 0 ? (
                     <>
                       <span className={`block text-lg font-bold ${l.lucroCentavos >= 0 ? "text-green-700" : "text-red-700"}`}>{formatarDinheiro(l.lucroCentavos)}</span>
-                      <span className="block text-xs text-slate-500">margem {l.margem}%</span>
+                      <span className="block text-xs text-slate-600">margem {l.margem}%</span>
                     </>
                   ) : (
-                    <span className="block text-xs text-slate-500">Sem gastos lançados</span>
+                    <span className="block text-xs text-slate-600">Sem gastos lançados</span>
                   )}
                 </span>
               </Link>

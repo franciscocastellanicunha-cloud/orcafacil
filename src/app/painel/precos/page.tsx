@@ -9,7 +9,7 @@ export const metadata = { title: "Preços dos materiais | OrçaFácil" };
 
 export default function MeusPrecosPage() {
   return (
-    <Suspense fallback={<p className="text-slate-500">Carregando preços...</p>}>
+    <Suspense fallback={<p className="text-slate-600">Carregando preços...</p>}>
       <Conteudo />
     </Suspense>
   );
@@ -28,7 +28,7 @@ async function Conteudo() {
     <div className="space-y-4">
       <TopoPrecos atual="materiais" />
       <div>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-600">
           O último preço que você usou em cada material. Ele já vem preenchido quando você adiciona o material num orçamento.
         </p>
       </div>

@@ -135,7 +135,7 @@ function GerenciarApresentacao({ paginas, onPaginas }: { paginas: PaginaApresent
                 disabled={ocupado}
                 onClick={() => remover(p.caminho)}
                 aria-label={`Apagar página ${i + 1}`}
-                className="absolute right-1 top-1 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-red-700 shadow"
+                className="absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-red-700 shadow"
               >
                 ✕
               </button>
@@ -149,7 +149,7 @@ function GerenciarApresentacao({ paginas, onPaginas }: { paginas: PaginaApresent
           <input ref={arquivo} type="file" accept="image/png,image/jpeg" disabled={ocupado} onChange={(e) => enviar(e.target.files?.[0])} className="sr-only" />
         </label>
       )}
-      <p className="text-xs text-slate-500">Até {MAX_PAGINAS_APRESENTACAO} páginas, 5 MB cada. Fica salvo na sua conta.</p>
+      <p className="text-xs text-slate-600">Até {MAX_PAGINAS_APRESENTACAO} páginas, 5 MB cada. Fica salvo na sua conta.</p>
       {erro && (
         <p role="alert" className="text-sm text-red-700">
           {erro}

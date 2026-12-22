@@ -21,7 +21,7 @@ export function TopoPrecos({ atual }: { atual: "servicos" | "materiais" }) {
             href={o.href}
             role="tab"
             aria-selected={atual === o.chave}
-            className={`flex min-h-10 items-center justify-center rounded-md ${
+            className={`flex min-h-11 items-center justify-center rounded-md ${
               atual === o.chave ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"
             }`}
           >

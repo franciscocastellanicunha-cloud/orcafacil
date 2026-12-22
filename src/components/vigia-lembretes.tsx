@@ -70,7 +70,7 @@ export function VigiaLembretes() {
             type="button"
             onClick={() => fechar(a.compromissoId)}
             aria-label="Fechar aviso"
-            className="-m-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-300 hover:bg-white/10"
+            className="-m-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-200 hover:bg-white/10"
           >
             ✕
           </button>

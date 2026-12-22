@@ -12,6 +12,19 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* Letras um degrau maiores no app inteiro (para ler no sol, dentro da obra).
+   As telas continuam usando "text-xs", "text-sm" e "text-base"; aqui só mudamos o tamanho de cada um:
+   text-xs 12px → 14px, text-sm 14px → 16px, text-base 16px → 17px.
+   Para voltar ao tamanho antigo, basta apagar este bloco. */
+@theme {
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.3;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.5;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
@@ -22,6 +35,15 @@ body {
 @media print {
   @page {
     margin: 12mm;
+  }
+  /* No papel (PDF e recibo) as letras voltam ao tamanho original, para caber na folha. */
+  :root {
+    --text-xs: 0.75rem;
+    --text-xs--line-height: calc(1 / 0.75);
+    --text-sm: 0.875rem;
+    --text-sm--line-height: calc(1.25 / 0.875);
+    --text-base: 1rem;
+    --text-base--line-height: 1.5;
   }
   body {
     background: #fff;

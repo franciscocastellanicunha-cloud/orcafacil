@@ -10,7 +10,7 @@ export const metadata = { title: "Orçamento | OrçaFácil" };
 
 export default function OrcamentoPage({ params }: PageProps<"/painel/orcamentos/[id]">) {
   return (
-    <Suspense fallback={<p className="text-slate-500">Carregando orçamento...</p>}>
+    <Suspense fallback={<p className="text-slate-600">Carregando orçamento...</p>}>
       <Conteudo params={params} />
     </Suspense>
   );

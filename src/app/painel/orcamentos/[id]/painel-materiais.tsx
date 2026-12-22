@@ -49,7 +49,7 @@ function precoDe(precos: Record<string, PrecoLembrado>, nome: string) {
 function DicaPreco({ p }: { p?: PrecoLembrado }) {
   if (!p) return null;
   return (
-    <span className="mt-0.5 block text-xs text-slate-500">
+    <span className="mt-0.5 block text-xs text-slate-600">
       Último preço usado: {formatarDinheiro(p.precoCentavos)} em {dataDoPreco(p.atualizadoEm)}
     </span>
   );
@@ -189,7 +189,7 @@ export function PainelMateriais({
                           role="radio"
                           aria-checked={l.unidade === x}
                           onClick={() => mudar(l.id, { unidade: x })}
-                          className={`min-h-10 rounded-full border px-3 text-sm font-medium ${
+                          className={`min-h-11 rounded-full border px-3 text-sm font-medium ${
                             l.unidade === x ? "border-blue-700 bg-blue-700 text-white" : "border-slate-300 bg-white text-slate-700"
                           }`}
                         >
@@ -221,10 +221,10 @@ export function PainelMateriais({
                   <label className="block">
                     <span className="mb-1 block text-xs font-medium text-slate-600">
                       Preço por {u.singular}
-                      {modo === "valor_fechado" && <span className="font-normal text-slate-500"> (opcional)</span>}
+                      {modo === "valor_fechado" && <span className="font-normal text-slate-600"> (opcional)</span>}
                     </span>
                     <div className="relative">
-                      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">R$</span>
+                      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-600">R$</span>
                       <input
                         value={l.precoTexto}
                         onChange={(ev) => mudar(l.id, { precoTexto: ev.target.value.replace(/[^\d.,]/g, "") })}
@@ -283,7 +283,7 @@ export function PainelMateriais({
   return (
     <div className="space-y-2">
       {temPorMetro && (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-600">
           Quantidades por metro calculadas para {quantidadeComUnidade(metragemMil!, "metro", "curta")} de serviço.
         </p>
       )}
@@ -314,7 +314,7 @@ export function PainelMateriais({
                   <span className="block text-sm text-slate-600">
                     {q.quantidadeMil === null ? `${q.dica} (${unidade(u).abrev})` : quantidadeComUnidade(q.quantidadeMil, u, "curta")}
                   </span>
-                  {m.observacao && <span className="block text-xs text-slate-500">{m.observacao}</span>}
+                  {m.observacao && <span className="block text-xs text-slate-600">{m.observacao}</span>}
                   <span className="mt-0.5 flex flex-wrap gap-1">
                     {ehDoCliente(m) && (
                       <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">Geralmente do cliente</span>

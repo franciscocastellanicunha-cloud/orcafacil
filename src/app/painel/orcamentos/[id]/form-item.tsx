@@ -245,10 +245,10 @@ export function FormItem({
         </button>
 
         <div className="max-h-[50vh] space-y-3 overflow-y-auto">
-          {grupos.length === 0 && <p className="p-2 text-sm text-slate-500">Nenhum serviço da lista com esse nome.</p>}
+          {grupos.length === 0 && <p className="p-2 text-sm text-slate-600">Nenhum serviço da lista com esse nome.</p>}
           {grupos.map(([categoria, lista]) => (
             <div key={categoria}>
-              <p className="px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{categoria}</p>
+              <p className="px-1 text-xs font-semibold uppercase tracking-wide text-slate-600">{categoria}</p>
               <ul className="divide-y divide-slate-100">
                 {lista.map((s) => (
                   <li key={s.id}>
@@ -258,7 +258,7 @@ export function FormItem({
                       className="flex min-h-12 w-full items-center justify-between gap-2 rounded-lg px-2 py-2 text-left hover:bg-blue-50"
                     >
                       <span className="text-slate-900">{s.nome}</span>
-                      <span className="shrink-0 text-sm text-slate-500">
+                      <span className="shrink-0 text-sm text-slate-600">
                         {dinheiroCurto(s.precos.medio)}/{unidade(s.unidade).abrev}
                       </span>
                     </button>
@@ -288,7 +288,7 @@ export function FormItem({
         <div className="flex items-start justify-between gap-2 rounded-lg bg-slate-50 p-3">
           <div className="min-w-0">
             <p className="font-semibold text-slate-900">{servico.nome}</p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-600">
               {unidade(servico.unidade).icone} cobrado por {unidade(servico.unidade).rotulo.toLowerCase()}
             </p>
           </div>
@@ -383,10 +383,10 @@ export function FormItem({
         <label className="block">
           <span className="mb-1 block text-sm font-medium text-slate-700">
             Valor por {u.singular === u.abrev ? u.abrev : u.singular}
-            {modo === "valor_fechado" && <span className="font-normal text-slate-500"> (opcional)</span>}
+            {modo === "valor_fechado" && <span className="font-normal text-slate-600"> (opcional)</span>}
           </span>
           <div className="relative">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">R$</span>
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-600">R$</span>
             <input
               value={valorTexto}
               onChange={(e) => {
@@ -401,7 +401,7 @@ export function FormItem({
           </div>
           {tentou && erros.valor && <span className="mt-1 block text-xs text-red-700">{erros.valor}</span>}
           {precoLembrado && (
-            <span className="mt-1 block text-xs text-slate-500">
+            <span className="mt-1 block text-xs text-slate-600">
               Último preço usado: {formatarDinheiro(precoLembrado.precoCentavos)} em {dataDoPreco(precoLembrado.atualizadoEm)}
             </span>
           )}
@@ -454,7 +454,7 @@ export function FormItem({
           </div>
         </div>
       )}
-      {salvandoPreco && <p className="text-xs text-slate-500">Salvando seu preço...</p>}
+      {salvandoPreco && <p className="text-xs text-slate-600">Salvando seu preço...</p>}
       {avisoPreco && !salvandoPreco && <p className="text-xs text-green-700">{avisoPreco}</p>}
     </form>
   );

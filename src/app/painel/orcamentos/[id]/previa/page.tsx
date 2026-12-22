@@ -26,7 +26,7 @@ export const metadata = { title: "Orçamento | OrçaFácil" };
 
 export default function PreviaPage({ params, searchParams }: PageProps<"/painel/orcamentos/[id]/previa">) {
   return (
-    <Suspense fallback={<p className="text-slate-500">Carregando prévia...</p>}>
+    <Suspense fallback={<p className="text-slate-600">Carregando prévia...</p>}>
       <Previa params={params} searchParams={searchParams} />
     </Suspense>
   );
@@ -142,7 +142,7 @@ async function Previa({ params, searchParams }: Pick<PageProps<"/painel/orcament
         >
           ← Voltar e editar
         </Link>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-600">
           É assim que o cliente recebe{orcamento.status === "rascunho" && " (ainda é um rascunho)"}.
         </p>
       </div>
@@ -168,7 +168,7 @@ async function Previa({ params, searchParams }: Pick<PageProps<"/painel/orcament
           <div>
             <h1 className="text-xl font-bold text-slate-900">Orçamento</h1>
             {orcamento.clienteNome && <p className="text-slate-700">Cliente: {orcamento.clienteNome}</p>}
-            {orcamento.clienteTelefone && <p className="text-sm text-slate-500">{mascararTelefone(orcamento.clienteTelefone)}</p>}
+            {orcamento.clienteTelefone && <p className="text-sm text-slate-600">{mascararTelefone(orcamento.clienteTelefone)}</p>}
           </div>
           <div className="text-right text-sm text-slate-600">
             <p>Data: {formatarData(orcamento.data)}</p>
@@ -177,7 +177,7 @@ async function Previa({ params, searchParams }: Pick<PageProps<"/painel/orcament
         </div>
 
         {visao.linhas.length === 0 ? (
-          <p className="text-sm text-slate-500">Nenhum item.</p>
+          <p className="text-sm text-slate-600">Nenhum item.</p>
         ) : (
           <ul className="divide-y divide-slate-200 border-y border-slate-200">
             {visao.linhas.map((l, i) => (
@@ -185,7 +185,7 @@ async function Previa({ params, searchParams }: Pick<PageProps<"/painel/orcament
                 <span aria-hidden>{l.icone}</span>
                 <div className="min-w-0 flex-1">
                   <p className="font-medium text-slate-900">{l.descricao}</p>
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-slate-600">
                     {l.quantidade}
                     {detalhado && l.valorUnitarioCentavos != null && ` × ${formatarDinheiro(l.valorUnitarioCentavos)}`}
                   </p>
@@ -317,11 +317,11 @@ async function Previa({ params, searchParams }: Pick<PageProps<"/painel/orcament
           <div className="grid gap-10 pt-10 sm:grid-cols-2 print:grid-cols-2 break-inside-avoid">
             <div className="border-t border-slate-400 pt-1 text-center text-sm text-slate-700">
               <p className="font-medium">{empresa?.responsavel || nomeEmpresa || "Profissional"}</p>
-              {empresa?.nomeEmpresa && empresa.responsavel && <p className="text-slate-500">{empresa.nomeEmpresa}</p>}
+              {empresa?.nomeEmpresa && empresa.responsavel && <p className="text-slate-600">{empresa.nomeEmpresa}</p>}
             </div>
             <div className="border-t border-slate-400 pt-1 text-center text-sm text-slate-700">
               <p className="font-medium">{orcamento.clienteNome || "Cliente"}</p>
-              <p className="text-slate-500">De acordo</p>
+              <p className="text-slate-600">De acordo</p>
             </div>
           </div>
         )}

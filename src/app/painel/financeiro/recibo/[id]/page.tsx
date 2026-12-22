@@ -15,7 +15,7 @@ export const metadata = { title: "Recibo | OrçaFácil" };
 
 export default function ReciboPage({ params }: PageProps<"/painel/financeiro/recibo/[id]">) {
   return (
-    <Suspense fallback={<p className="text-slate-500">Carregando recibo...</p>}>
+    <Suspense fallback={<p className="text-slate-600">Carregando recibo...</p>}>
       <Recibo params={params} />
     </Suspense>
   );
@@ -89,7 +89,7 @@ async function Recibo({ params }: Pick<PageProps<"/painel/financeiro/recibo/[id]
         {empresa && <CabecalhoEmpresa dados={empresa} />}
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h1 className="text-2xl font-bold tracking-wide text-slate-900">RECIBO</h1>
-          <p className="text-sm text-slate-500">Nº {numero}</p>
+          <p className="text-sm text-slate-600">Nº {numero}</p>
         </div>
         <div className="rounded-xl border-2 px-4 py-3 text-right" style={{ borderColor: cor }}>
           <p className="text-sm font-semibold uppercase text-slate-600">Valor</p>
@@ -103,8 +103,8 @@ async function Recibo({ params }: Pick<PageProps<"/painel/financeiro/recibo/[id]
         <p className="text-slate-700">Para clareza, firmo o presente recibo.</p>
         <div className="mx-auto max-w-sm border-t border-slate-400 pt-1 text-center text-sm text-slate-700" style={{ marginTop: "4rem" }}>
           <p className="font-medium">{empresa?.responsavel || recebedor || "Profissional"}</p>
-          {recebedor && empresa?.responsavel && <p className="text-slate-500">{recebedor}</p>}
-          {documento && <p className="text-slate-500">{documento}</p>}
+          {recebedor && empresa?.responsavel && <p className="text-slate-600">{recebedor}</p>}
+          {documento && <p className="text-slate-600">{documento}</p>}
         </div>
       </article>
     </div>

@@ -252,7 +252,7 @@ function Tela({ id, cliente, baseCentavos, valorFechado, inicial, pagamento: pag
           {erros.validade ? (
             <span className="mt-1 block text-xs text-red-700">{erros.validade}</span>
           ) : (
-            validade && <span className="mt-1 block text-xs text-slate-500">Válido até {formatarData(validade)}.</span>
+            validade && <span className="mt-1 block text-xs text-slate-600">Válido até {formatarData(validade)}.</span>
           )}
         </div>
 
@@ -471,13 +471,13 @@ function Tela({ id, cliente, baseCentavos, valorFechado, inicial, pagamento: pag
         >
           <span>
             <span className="block text-lg font-semibold text-slate-900">Opções do PDF</span>
-            <span className="block text-sm text-slate-500">
+            <span className="block text-sm text-slate-600">
               {[pdf.incluirManual && "Manual", pdf.incluirApresentacao && "Apresentação", pdf.incluirAssinatura && "Assinatura"].filter(Boolean).join(" · ") || "Só o orçamento"}
             </span>
           </span>
           <span className="flex items-center gap-2">
             <span aria-hidden className="h-5 w-5 rounded-full" style={{ backgroundColor: pdf.corDestaque }} />
-            <span aria-hidden className="text-slate-500">{opcoesAbertas ? "▲" : "▼"}</span>
+            <span aria-hidden className="text-slate-600">{opcoesAbertas ? "▲" : "▼"}</span>
           </span>
         </button>
         {opcoesAbertas && (
@@ -503,7 +503,7 @@ function Tela({ id, cliente, baseCentavos, valorFechado, inicial, pagamento: pag
             </div>
           )}
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium uppercase text-slate-500">Total do orçamento</span>
+            <span className="text-xs font-medium uppercase text-slate-600">Total do orçamento</span>
             <span className="text-2xl font-bold text-slate-900">{formatarDinheiro(total)}</span>
           </div>
           <div className="flex gap-2">

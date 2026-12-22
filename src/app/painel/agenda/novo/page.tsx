@@ -12,7 +12,7 @@ export const metadata = { title: "Novo compromisso | OrçaFácil" };
 
 export default function NovoCompromissoPage({ searchParams }: PageProps<"/painel/agenda/novo">) {
   return (
-    <Suspense fallback={<p className="text-slate-500">Carregando...</p>}>
+    <Suspense fallback={<p className="text-slate-600">Carregando...</p>}>
       <Conteudo searchParams={searchParams} />
     </Suspense>
   );

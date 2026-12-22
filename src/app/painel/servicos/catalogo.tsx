@@ -27,7 +27,7 @@ function CampoDinheiro({
     <label className="block">
       <span className="mb-1 block text-xs font-medium text-slate-600">{label}</span>
       <div className="relative">
-        <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-slate-500">R$</span>
+        <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-slate-600">R$</span>
         <input
           value={valor}
           onChange={(e) => onChange(e.target.value.replace(/[^\d.,]/g, ""))}
@@ -79,11 +79,11 @@ export function Catalogo({ servicos }: { servicos: ServicoCatalogo[] }) {
         />
       )}
 
-      {grupos.length === 0 && <p className="text-center text-sm text-slate-500">Nenhum serviço encontrado.</p>}
+      {grupos.length === 0 && <p className="text-center text-sm text-slate-600">Nenhum serviço encontrado.</p>}
 
       {grupos.map(([categoria, lista]) => (
         <section key={categoria} className="space-y-2">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{categoria}</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-600">{categoria}</h2>
           <ul className="space-y-2">
             {lista.map((s) => (
               <CartaoServico key={s.id} servico={s} onAviso={setAviso} />
@@ -142,7 +142,7 @@ function CartaoServico({ servico: s, onAviso }: { servico: ServicoCatalogo; onAv
       <div className="mb-2 flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="font-semibold text-slate-900">{s.nome}</p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-600">
             {u.icone} por {u.rotulo.toLowerCase()}
             {s.proprio && <span className="ml-2 rounded-full bg-blue-100 px-2 py-0.5 font-medium text-blue-800">Serviço próprio</span>}
           </p>
@@ -153,7 +153,7 @@ function CartaoServico({ servico: s, onAviso }: { servico: ServicoCatalogo; onAv
             onClick={() => setDica((v) => !v)}
             aria-expanded={dica}
             aria-label="Quando usar cada faixa"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-lg text-slate-500 hover:bg-slate-100 hover:text-slate-600"
           >
             ⓘ
           </button>
@@ -173,7 +173,7 @@ function CartaoServico({ servico: s, onAviso }: { servico: ServicoCatalogo; onAv
             ))}
           </div>
           {!s.proprio && (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-600">
               Preço de referência: {FAIXAS.map((f) => `${f.rotulo} ${dinheiroCurto(s.referencia[f.valor])}`).join(" · ")}
             </p>
           )}
@@ -204,10 +204,10 @@ function CartaoServico({ servico: s, onAviso }: { servico: ServicoCatalogo; onAv
                 const seu = s.seuPreco[f.valor] && !s.proprio;
                 return (
                   <div key={f.valor} className={`rounded-lg px-2 py-1.5 ${seu ? "bg-blue-50 ring-1 ring-blue-200" : "bg-slate-50"}`}>
-                    <p className="text-xs text-slate-500">{f.rotulo}</p>
+                    <p className="text-xs text-slate-600">{f.rotulo}</p>
                     <p className="font-semibold text-slate-900">{dinheiroCurto(s.precos[f.valor])}</p>
                     {!s.proprio && (
-                      <p className={`text-[11px] leading-tight ${seu ? "font-medium text-blue-700" : "text-slate-400"}`}>
+                      <p className={`text-[11px] leading-tight ${seu ? "font-medium text-blue-700" : "text-slate-500"}`}>
                         {seu ? "Seu preço" : "Preço de referência"}
                       </p>
                     )}
@@ -218,7 +218,7 @@ function CartaoServico({ servico: s, onAviso }: { servico: ServicoCatalogo; onAv
           ) : (
             <p className="rounded-lg bg-slate-50 px-3 py-2 font-semibold text-slate-900">
               {dinheiroCurto(s.precos.medio)}
-              <span className="ml-1 text-xs font-normal text-slate-500">(mesmo valor nas três faixas)</span>
+              <span className="ml-1 text-xs font-normal text-slate-600">(mesmo valor nas três faixas)</span>
             </p>
           )}
 
@@ -340,7 +340,7 @@ function NovoServicoForm({ onFechar }: { onFechar: (r?: Resultado) => void }) {
             />
           ))}
         </div>
-        <p className="mt-1 text-xs text-slate-500">Se informar só um preço, ele vale para as três faixas.</p>
+        <p className="mt-1 text-xs text-slate-600">Se informar só um preço, ele vale para as três faixas.</p>
       </div>
 
       <details className="rounded-lg bg-slate-50 p-3">

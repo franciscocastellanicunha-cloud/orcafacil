@@ -15,7 +15,7 @@ export const metadata = { title: "Compromisso | OrçaFácil" };
 
 export default function CompromissoPage({ params }: PageProps<"/painel/agenda/[id]">) {
   return (
-    <Suspense fallback={<p className="text-slate-500">Carregando...</p>}>
+    <Suspense fallback={<p className="text-slate-600">Carregando...</p>}>
       <Conteudo params={params} />
     </Suspense>
   );
@@ -25,7 +25,7 @@ function BotaoAcao({ href, icone, rotulo, externo }: { href: string | null; icon
   const classe = "flex min-h-16 flex-col items-center justify-center rounded-xl text-sm font-medium";
   if (!href) {
     return (
-      <span className={`${classe} bg-slate-100 text-slate-400`} title="Falta essa informação no compromisso">
+      <span className={`${classe} bg-slate-100 text-slate-500`} title="Falta essa informação no compromisso">
         <span className="text-xl opacity-50" aria-hidden>
           {icone}
         </span>
@@ -50,7 +50,7 @@ function BotaoAcao({ href, icone, rotulo, externo }: { href: string | null; icon
 function Linha({ rotulo, children }: { rotulo: string; children: ReactNode }) {
   return (
     <div className="flex gap-3 py-2">
-      <dt className="w-24 shrink-0 text-sm text-slate-500">{rotulo}</dt>
+      <dt className="w-24 shrink-0 text-sm text-slate-600">{rotulo}</dt>
       <dd className="min-w-0 flex-1 break-words text-slate-900">{children}</dd>
     </div>
   );
@@ -81,12 +81,12 @@ async function Conteudo({ params }: Pick<PageProps<"/painel/agenda/[id]">, "para
           ← Agenda
         </Link>
         <div className="mt-1 flex items-start justify-between gap-2">
-          <h1 className={`text-2xl font-bold ${c.status === "cancelado" ? "text-slate-400 line-through" : "text-slate-900"}`}>{c.titulo}</h1>
+          <h1 className={`text-2xl font-bold ${c.status === "cancelado" ? "text-slate-500 line-through" : "text-slate-900"}`}>{c.titulo}</h1>
           <span className={`mt-1 shrink-0 rounded-full px-2.5 py-0.5 text-sm font-medium ${st.selo}`}>{st.rotulo}</span>
         </div>
         <p className="mt-1 text-lg text-slate-700">
           {rotuloDoDia(c.data, hoje)} ({nomeDoDia(c.data)}, {dataBR(c.data)}) às <strong>{horaFalada(c.hora)}</strong>
-          {duracao && <span className="text-slate-500"> · {duracao}</span>}
+          {duracao && <span className="text-slate-600"> · {duracao}</span>}
         </p>
       </div>
 
@@ -114,7 +114,7 @@ async function Conteudo({ params }: Pick<PageProps<"/painel/agenda/[id]">, "para
           )}
           <Linha rotulo="Lembrete">
             {lemb.rotulo}
-            {c.lembreteEnviadoEm && <span className="text-sm text-slate-500"> · já avisado</span>}
+            {c.lembreteEnviadoEm && <span className="text-sm text-slate-600"> · já avisado</span>}
           </Linha>
           {c.observacoes && (
             <Linha rotulo="Observações">
