@@ -83,6 +83,10 @@ async function Conteudo() {
         </div>
       </section>
 
+      <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
+        <Opcao href="/painel/assinatura" icone="⭐" titulo="Minha assinatura" texto="Plano, próxima cobrança, forma de pagamento e cancelamento" />
+      </section>
+
       <section className="rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
         <p className="px-4 pt-3 text-sm text-slate-600">Conectado como {user.email}</p>
         <form action={sair} className="p-2">

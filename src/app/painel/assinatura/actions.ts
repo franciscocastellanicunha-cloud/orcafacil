@@ -1,0 +1,131 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { hojeEmBrasilia } from "@/lib/agenda/datas";
+import {
+  ErroAsaas,
+  buscarAssinaturaAsaas,
+  criarAssinaturaAsaas,
+  criarClienteAsaas,
+  removerAssinaturaAsaas,
+  type FormaAsaas,
+} from "@/lib/assinatura/asaas";
+import { conferirPagador, type DadosPagador, type ErrosPagador } from "@/lib/assinatura/pagador";
+import { PRECO_CENTAVOS, situacaoDoPlano, type LinhaAssinatura } from "@/lib/assinatura/plano";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+
+type LinhaCompleta = LinhaAssinatura & { asaas_cliente_id: string | null };
+
+async function usuarioEAssinatura() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
+  const { data, error } = await supabase
+    .from("assinaturas")
+    .select("gratis_usados, forma, pago_ate, cancelada_em, asaas_assinatura_id, asaas_cliente_id")
+    .eq("usuario_id", user.id)
+    .maybeSingle();
+  if (error) return { user, linha: null, semSql: true as const };
+  return { user, linha: (data as LinhaCompleta | null) ?? null, semSql: false as const };
+}
+
+export type ResultadoAssinar =
+  | { ok: true; destino: "/painel/assinatura/aguardando" | "/painel/assinatura" }
+  | { ok: false; mensagem: string; erros?: ErrosPagador };
+
+// Assinar: cria (ou reaproveita) o cliente e a assinatura mensal no Asaas.
+// O VALOR é definido aqui no servidor (R$ 39,99); o navegador só escolhe cartão ou Pix.
+// O acesso NÃO é liberado aqui: só quando o aviso de pagamento do Asaas chegar (webhook).
+export async function assinar(d: DadosPagador & { forma: "cartao" | "pix" }): Promise<ResultadoAssinar> {
+  if (d.forma !== "cartao" && d.forma !== "pix") return { ok: false, mensagem: "Escolha cartão ou Pix." };
+  const { erros, documentoLimpo } = conferirPagador(d);
+  if (Object.keys(erros).length) return { ok: false, mensagem: "Confira os campos destacados.", erros };
+
+  const ctx = await usuarioEAssinatura();
+  if (!ctx) return { ok: false, mensagem: "Sua sessão expirou. Entre de novo." };
+  if (ctx.semSql) return { ok: false, mensagem: "Assinatura indisponível: rode o SQL 009_assinatura.sql no Supabase." };
+  const { user, linha } = ctx;
+
+  const hoje = hojeEmBrasilia();
+  const plano = situacaoDoPlano(linha, hoje);
+  const formaAsaas: FormaAsaas = d.forma === "cartao" ? "CREDIT_CARD" : "PIX";
+
+  try {
+    // Já tem assinatura que renova: não cria outra.
+    if (linha?.asaas_assinatura_id && !linha.cancelada_em) {
+      const atual = await buscarAssinaturaAsaas(linha.asaas_assinatura_id).catch(() => null);
+      const ativa = atual && !atual.deleted && atual.status === "ACTIVE";
+      if (ativa && atual.billingType === formaAsaas) {
+        // Mesma forma: reaproveita (em dia = vai para Minha assinatura; senão, para pagar a cobrança aberta).
+        return { ok: true, destino: plano.emDia ? "/painel/assinatura" : "/painel/assinatura/aguardando" };
+      }
+      if (ativa && plano.emDia) {
+        return { ok: false, mensagem: "Você já é assinante. Para trocar a forma de pagamento, cancele e assine de novo no fim do período." };
+      }
+      // Forma diferente e nada pago em aberto: troca (a antiga é removida no Asaas).
+      if (ativa) await removerAssinaturaAsaas(linha.asaas_assinatura_id);
+    }
+
+    const clienteId =
+      linha?.asaas_cliente_id ??
+      (await criarClienteAsaas({ nome: d.nome.trim(), cpfCnpj: documentoLimpo, email: d.email.trim(), usuarioId: user.id }));
+
+    // Cancelou mas ainda tem dias pagos: a nova assinatura só cobra quando o período pago acabar.
+    const primeiroVencimento = linha?.pago_ate && linha.pago_ate > hoje ? linha.pago_ate : hoje;
+
+    const assinaturaId = await criarAssinaturaAsaas({
+      clienteId,
+      forma: formaAsaas,
+      valorCentavos: PRECO_CENTAVOS,
+      primeiroVencimento,
+      usuarioId: user.id,
+    });
+
+    const { error } = await supabaseAdmin().rpc("registrar_assinatura_asaas", {
+      p_usuario: user.id,
+      p_cliente_id: clienteId,
+      p_assinatura_id: assinaturaId,
+      p_forma: d.forma,
+    });
+    if (error) {
+      console.error("Erro ao registrar assinatura:", error.message);
+      return { ok: false, mensagem: "O pagamento foi criado, mas não consegui salvar no app. Tente de novo em instantes." };
+    }
+
+    revalidatePath("/painel", "layout");
+    return { ok: true, destino: primeiroVencimento === hoje ? "/painel/assinatura/aguardando" : "/painel/assinatura" };
+  } catch (e) {
+    if (e instanceof ErroAsaas) {
+      // As mensagens do Asaas vêm em português (ex.: "O CPF/CNPJ informado é inválido.").
+      return { ok: false, mensagem: e.status === 0 || e.status === 401 ? "Pagamento indisponível no momento (configuração do Asaas)." : e.message };
+    }
+    console.error("Erro ao assinar:", e instanceof Error ? e.message : e);
+    return { ok: false, mensagem: "Não foi possível falar com o Asaas. Tente de novo em instantes." };
+  }
+}
+
+// Cancelar: o Asaas para as próximas cobranças; o acesso continua até o fim do período pago.
+export async function cancelarAssinatura(): Promise<{ ok: boolean; mensagem: string }> {
+  const ctx = await usuarioEAssinatura();
+  if (!ctx) return { ok: false, mensagem: "Sua sessão expirou. Entre de novo." };
+  const { user, linha } = ctx;
+  if (!linha?.asaas_assinatura_id || linha.cancelada_em) return { ok: false, mensagem: "Não há assinatura ativa para cancelar." };
+
+  try {
+    await removerAssinaturaAsaas(linha.asaas_assinatura_id);
+  } catch (e) {
+    // 404 = já não existe no Asaas: segue e marca como cancelada aqui.
+    if (!(e instanceof ErroAsaas && e.status === 404)) {
+      return { ok: false, mensagem: "Não foi possível cancelar agora. Tente de novo em instantes." };
+    }
+  }
+
+  const { error } = await supabaseAdmin().rpc("marcar_assinatura_cancelada", { p_usuario: user.id });
+  if (error) console.error("Erro ao marcar cancelamento:", error.message); // o aviso do Asaas marca depois
+
+  revalidatePath("/painel", "layout");
+  return { ok: true, mensagem: "Assinatura cancelada. Nenhuma nova cobrança será feita." };
+}

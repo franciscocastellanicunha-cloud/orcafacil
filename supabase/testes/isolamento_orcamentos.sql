@@ -21,8 +21,12 @@ set local role authenticated;
 -- ---------- Usuário A cria um orçamento com 1 item ----------
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-00000000000a","role":"authenticated"}', true);
 
-insert into public.orcamentos (id, cliente_nome)
-values ('00000000-0000-4000-b000-000000000001', 'Cliente do A');
+-- Desde o 009, orçamento só nasce pela função criar_orcamento (com limite grátis);
+-- aqui o teste cria direto como administrador, para usar um id fixo.
+reset role;
+insert into public.orcamentos (usuario_id, id, cliente_nome)
+values ('00000000-0000-4000-a000-00000000000a', '00000000-0000-4000-b000-000000000001', 'Cliente do A');
+set local role authenticated;
 
 select public.salvar_orcamento(
   '00000000-0000-4000-b000-000000000001',

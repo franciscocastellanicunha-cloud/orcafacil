@@ -21,7 +21,11 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-0000000
 insert into public.configuracoes_negocio (pix_favorecido, pix_tipo, pix_chave)
 values ('Fulano', 'celular', '61999991234');
 
-insert into public.orcamentos (id, cliente_nome, status) values ('00000000-0000-4000-b000-0000000000a3', 'Cliente do A', 'rascunho');
+-- Desde o 009, orçamento só nasce pela função criar_orcamento (com limite grátis);
+-- aqui o teste cria direto como administrador, para usar um id fixo.
+reset role;
+insert into public.orcamentos (usuario_id, id, cliente_nome, status) values ('00000000-0000-4000-a000-0000000000a3', '00000000-0000-4000-b000-0000000000a3', 'Cliente do A', 'rascunho');
+set local role authenticated;
 
 -- Rascunho (status null = mantém)
 select public.salvar_finalizacao(

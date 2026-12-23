@@ -113,6 +113,15 @@ async function Previa({ params, searchParams }: Pick<PageProps<"/painel/orcament
     });
   }
 
+  // Marca "Feito com OrçaFácil": só nos orçamentos criados no plano grátis (SQL 009).
+  // Sem o SQL, a pergunta dá erro e a marca não aparece.
+  const { data: plano, error: erroPlano } = await supabase
+    .from("orcamentos")
+    .select("criado_no_gratis")
+    .eq("id", orcamento.id)
+    .maybeSingle();
+  const comMarca = !erroPlano && plano?.criado_no_gratis === true;
+
   // Mensagem pronta para o WhatsApp do cliente.
   const telefone = soDigitos(orcamento.clienteTelefone);
   const nomeEmpresa = empresa?.nomeEmpresa || empresa?.responsavel || "";
@@ -120,6 +129,7 @@ async function Previa({ params, searchParams }: Pick<PageProps<"/painel/orcament
     `Olá${orcamento.clienteNome ? `, ${orcamento.clienteNome.split(" ")[0]}` : ""}! Segue o orçamento${nomeEmpresa ? ` da ${nomeEmpresa}` : ""}.`,
     `Total: ${formatarDinheiro(total)}${f ? ` · válido até ${formatarData(f.validade)}` : ""}.`,
     "Estou enviando o PDF em seguida. Qualquer dúvida, é só chamar!",
+    ...(comMarca ? ["", "Feito com OrçaFácil"] : []),
   ].join("\n");
   const linkWhatsApp =
     telefone.length >= 10 ? `https://wa.me/${telefone.length <= 11 ? `55${telefone}` : telefone}?text=${encodeURIComponent(mensagem)}` : null;
@@ -324,6 +334,12 @@ async function Previa({ params, searchParams }: Pick<PageProps<"/painel/orcament
               <p className="text-slate-600">De acordo</p>
             </div>
           </div>
+        )}
+
+        {comMarca && (
+          <p className="border-t border-slate-200 pt-3 text-center text-xs text-slate-600">
+            Feito com <strong className="font-semibold">⚡ OrçaFácil</strong>
+          </p>
         )}
       </article>
 

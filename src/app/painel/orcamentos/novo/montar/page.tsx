@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { listarCatalogo } from "@/lib/catalogo/dados";
 import { listarPrecosMateriais, porChave } from "@/lib/materiais/dados";
 import { PONTOS_DE_PARTIDA } from "@/lib/orcamento/pontos-de-partida";
+import { hojeEmBrasilia } from "@/lib/agenda/datas";
+import { buscarPlano } from "@/lib/assinatura/plano";
 import { createClient } from "@/lib/supabase/server";
 import { MontarOrcamento } from "./montar-orcamento";
 
@@ -28,7 +30,11 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/painel/orcamentos/nov
   const { ponto } = await searchParams;
   const pontoValido = PONTOS_DE_PARTIDA.find((p) => p.id === ponto)?.id ?? null;
 
-  const [catalogo, precos] = await Promise.all([listarCatalogo(supabase, user.id), listarPrecosMateriais(supabase, user.id)]);
+  const [catalogo, precos, plano] = await Promise.all([
+    listarCatalogo(supabase, user.id),
+    listarPrecosMateriais(supabase, user.id),
+    buscarPlano(supabase, user.id, hojeEmBrasilia()),
+  ]);
   if (!catalogo) {
     return (
       <div className="space-y-3">
@@ -42,5 +48,7 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/painel/orcamentos/nov
     );
   }
 
-  return <MontarOrcamento ponto={pontoValido} catalogo={catalogo} precos={porChave(precos ?? [])} />;
+  return (
+    <MontarOrcamento ponto={pontoValido} catalogo={catalogo} precos={porChave(precos ?? [])} semLimite={plano ? !plano.podeCriar : false} />
+  );
 }

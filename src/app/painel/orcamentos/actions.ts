@@ -25,30 +25,44 @@ async function usuarioLogado() {
   return { supabase, user };
 }
 
-// ---------- Criar (a partir da tela de ponto de partida) ----------
+// ---------- Criar: sempre pela função do banco que confere o limite grátis ----------
+
+// A função criar_orcamento (009) trava o contador, confere o plano e cria, tudo de uma vez:
+// dois cliques ao mesmo tempo não furam o limite. Se o 009 ainda não rodou (a função não existe),
+// cria do jeito antigo; depois do 009 esse caminho é recusado pelo banco, então não fura nada.
+async function criarNoBanco(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  usuarioId: string,
+  modo: ModoExibicao,
+  unidadePadrao: ValorUnidade,
+): Promise<{ id: string } | { erro: "limite" | "falha" }> {
+  const { data, error } = await supabase.rpc("criar_orcamento", { p_modo: modo, p_unidade: unidadePadrao });
+  if (!error && typeof data === "string") return { id: data };
+
+  if (error?.message.includes("limite_gratis")) return { erro: "limite" };
+  if (error?.code === "PGRST202") {
+    const antigo = await supabase
+      .from("orcamentos")
+      .insert({ usuario_id: usuarioId, modo_exibicao: modo, unidade_padrao: unidadePadrao })
+      .select("id")
+      .single();
+    if (!antigo.error && antigo.data) return { id: antigo.data.id };
+  }
+  console.error("Erro ao criar orçamento:", error);
+  return { erro: "falha" };
+}
 
 export async function criarOrcamento(formData: FormData) {
   const { supabase, user } = await usuarioLogado();
   if (!user) redirect("/login");
 
   const escolha = PONTOS_DE_PARTIDA.find((p) => p.id === formData.get("ponto"));
-  const { data, error } = await supabase
-    .from("orcamentos")
-    .insert({
-      usuario_id: user.id,
-      modo_exibicao: escolha?.modo ?? "detalhado",
-      unidade_padrao: escolha?.unidadePadrao ?? "unidade",
-    })
-    .select("id")
-    .single();
+  const r = await criarNoBanco(supabase, user.id, escolha?.modo ?? "detalhado", escolha?.unidadePadrao ?? "unidade");
 
-  if (error || !data) {
-    console.error("Erro ao criar orçamento:", error);
-    redirect("/painel/orcamentos/novo?erro=1");
-  }
+  if ("erro" in r) redirect(r.erro === "limite" ? "/painel/orcamentos/novo?limite=1" : "/painel/orcamentos/novo?erro=1");
 
   revalidatePath("/painel/orcamentos");
-  redirect(`/painel/orcamentos/${data.id}`);
+  redirect(`/painel/orcamentos/${r.id}`);
 }
 
 // ---------- Criar já montado (etapas: serviços -> materiais) ----------
@@ -56,7 +70,7 @@ export async function criarOrcamento(formData: FormData) {
 export async function criarOrcamentoMontado(
   ponto: string | null,
   itens: DadosParaSalvar["itens"],
-): Promise<{ ok: true; id: string } | { ok: false; mensagem: string }> {
+): Promise<{ ok: true; id: string } | { ok: false; mensagem: string; limite?: boolean }> {
   const { supabase, user } = await usuarioLogado();
   if (!user) return { ok: false, mensagem: "Sua sessão expirou. Entre de novo." };
 
@@ -64,18 +78,7 @@ export async function criarOrcamentoMontado(
   const modo: ModoExibicao = escolha?.modo ?? "detalhado";
   const unidadePadrao: ValorUnidade = escolha?.unidadePadrao ?? "unidade";
 
-  const { data, error } = await supabase
-    .from("orcamentos")
-    .insert({ usuario_id: user.id, modo_exibicao: modo, unidade_padrao: unidadePadrao })
-    .select("id")
-    .single();
-  if (error || !data) {
-    console.error("Erro ao criar orçamento:", error);
-    return { ok: false, mensagem: "Não foi possível criar o orçamento. Tente novamente." };
-  }
-
-  // Mesmas conferências e o mesmo salvamento do editor (inclui lembrar o preço dos materiais).
-  const r = await salvarOrcamento(data.id, {
+  const dados: DadosParaSalvar = {
     clienteNome: "",
     clienteTelefone: "",
     data: hojeEmBrasilia(),
@@ -84,13 +87,29 @@ export async function criarOrcamentoMontado(
     valorFechadoCentavos: null,
     unidadePadrao,
     itens,
-  });
-  if (!r.ok) {
-    await supabase.from("orcamentos").delete().eq("id", data.id).eq("usuario_id", user.id); // não deixa orçamento vazio pela metade
-    const detalhe = r.validacao ? " Confira quantidades e preços." : "";
-    return { ok: false, mensagem: r.mensagem + detalhe };
+  };
+
+  // Confere os itens ANTES de criar: criar gasta 1 orçamento grátis, então só cria se for dar certo.
+  const problema = conferir(dados);
+  const validacao = validarOrcamento({ clienteNome: "", status: "rascunho", modo, valorFechadoCentavos: null, itens });
+  if (problema || !semErros(validacao)) {
+    return { ok: false, mensagem: (problema ?? "Confira os pontos destacados.") + " Confira quantidades e preços." };
   }
-  return { ok: true, id: data.id };
+
+  const criado = await criarNoBanco(supabase, user.id, modo, unidadePadrao);
+  if ("erro" in criado) {
+    return criado.erro === "limite"
+      ? { ok: false, mensagem: "Você usou seus 5 orçamentos grátis.", limite: true }
+      : { ok: false, mensagem: "Não foi possível criar o orçamento. Tente novamente." };
+  }
+
+  // Mesmo salvamento do editor (inclui lembrar o preço dos materiais).
+  // Se falhar aqui, o orçamento fica salvo em branco (não apagamos: o crédito grátis já foi usado).
+  const r = await salvarOrcamento(criado.id, dados);
+  if (!r.ok) {
+    return { ok: false, mensagem: "O orçamento foi criado, mas os itens não salvaram. Abra-o em Orçamentos e tente de novo." };
+  }
+  return { ok: true, id: criado.id };
 }
 
 // ---------- Excluir ----------

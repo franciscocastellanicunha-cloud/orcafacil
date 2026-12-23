@@ -33,6 +33,7 @@ import { quantidadePermitida } from "@/lib/orcamento/regras";
 import { unidade } from "@/lib/orcamento/unidades";
 import { criarOrcamento, criarOrcamentoMontado, type DadosParaSalvar } from "../../actions";
 import { BotaoPartida } from "../botao-partida";
+import { JanelaLimite } from "../../../assinatura/janela-limite";
 
 const inputBase =
   "w-full rounded-lg border bg-white px-3 py-2 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20";
@@ -110,7 +111,8 @@ function CamposQtdPreco({
   );
 }
 
-type Props = { ponto: string | null; catalogo: ServicoCatalogo[]; precos: Record<string, PrecoLembrado> };
+// semLimite = true: já usou os 5 grátis e não tem assinatura em dia (a janela abre na hora).
+type Props = { ponto: string | null; catalogo: ServicoCatalogo[]; precos: Record<string, PrecoLembrado>; semLimite: boolean };
 
 // O Next guarda o estado das telas visitadas: sem a chave, um orçamento novo abriria
 // com os serviços do anterior já marcados. A chave muda a cada vez que a tela é aberta.
@@ -119,8 +121,9 @@ export function MontarOrcamento(props: Props) {
   return <Montagem key={`${bfcacheId}|${props.ponto}`} {...props} />;
 }
 
-function Montagem({ ponto, catalogo, precos }: Props) {
+function Montagem({ ponto, catalogo, precos, semLimite }: Props) {
   const router = useRouter();
+  const [limite, setLimite] = useState(semLimite);
   const [etapa, setEtapa] = useState<1 | 2>(1);
   const [busca, setBusca] = useState("");
   const [escolhas, setEscolhas] = useState<Escolha[]>([]);
@@ -275,6 +278,7 @@ function Montagem({ ponto, catalogo, precos }: Props) {
     iniciar(async () => {
       const r = await criarOrcamentoMontado(ponto, itens);
       if (r.ok) router.push(`/painel/orcamentos/${r.id}`);
+      else if (r.limite) setLimite(true);
       else setErro(r.mensagem);
     });
   }
@@ -348,6 +352,7 @@ function Montagem({ ponto, catalogo, precos }: Props) {
   // ---------- Tela ----------
   return (
     <div className="space-y-4 pb-32">
+      {limite && <JanelaLimite onAgoraNao={() => router.push("/painel/orcamentos")} />}
       <div>
         {etapa === 1 ? (
           <Link href="/painel/orcamentos/novo" className="text-sm font-medium text-blue-700 hover:underline">

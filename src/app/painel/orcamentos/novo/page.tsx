@@ -1,6 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Aviso } from "@/components/ui";
+import { hojeEmBrasilia } from "@/lib/agenda/datas";
+import { buscarPlano } from "@/lib/assinatura/plano";
+import { createClient } from "@/lib/supabase/server";
+import { JanelaLimite } from "../../assinatura/janela-limite";
 import { PONTOS_DE_PARTIDA } from "@/lib/orcamento/pontos-de-partida";
 
 export const metadata = { title: "Novo orçamento | OrçaFácil" };
@@ -17,6 +21,7 @@ export default function NovoOrcamentoPage({ searchParams }: PageProps<"/painel/o
 
       <Suspense>
         <AvisoErro searchParams={searchParams} />
+        <ConferirLimite searchParams={searchParams} />
       </Suspense>
 
       <div className="grid gap-3 sm:grid-cols-3">
@@ -55,4 +60,18 @@ async function AvisoErro({ searchParams }: Pick<PageProps<"/painel/orcamentos/no
       Não foi possível criar o orçamento. Se for a primeira vez, rode o SQL 003_orcamentos.sql no Supabase.
     </Aviso>
   );
+}
+
+// Já usou os 5 grátis e não tem assinatura em dia: a janela de assinar aparece por cima.
+// (A trava de verdade é no banco; isto só avisa antes de o eletricista montar o orçamento.)
+async function ConferirLimite({ searchParams }: Pick<PageProps<"/painel/orcamentos/novo">, "searchParams">) {
+  const { limite } = await searchParams;
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
+  const plano = await buscarPlano(supabase, user.id, hojeEmBrasilia());
+  if (!limite && (!plano || plano.podeCriar)) return null;
+  return <JanelaLimite />;
 }

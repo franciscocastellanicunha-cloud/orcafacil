@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { hojeEmBrasilia } from "@/lib/agenda/datas";
+import { GRATIS_LIMITE, buscarPlano } from "@/lib/assinatura/plano";
 import { formatarDinheiro } from "@/lib/orcamento/calculos";
 import { totaisFinais } from "@/lib/orcamento/finalizacao";
 import { formatarData, listarOrcamentos } from "@/lib/orcamento/dados";
@@ -22,6 +24,9 @@ export default function OrcamentosPage() {
           + Novo orçamento
         </Link>
       </div>
+      <Suspense>
+        <FaixaPlano />
+      </Suspense>
       <Suspense fallback={<p className="text-slate-600">Carregando...</p>}>
         <Lista />
       </Suspense>
@@ -90,5 +95,41 @@ async function Lista() {
         </li>
       ))}
     </ul>
+  );
+}
+
+// "Você usou X de 5 orçamentos grátis" (só para quem não tem assinatura em dia).
+async function FaixaPlano() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
+  const plano = await buscarPlano(supabase, user.id, hojeEmBrasilia());
+  if (!plano || plano.emDia) return null;
+
+  const acabou = plano.gratisRestantes === 0;
+  return (
+    <div
+      className={`flex flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-3 ring-1 ${
+        acabou ? "bg-amber-50 ring-amber-200" : "bg-white ring-slate-200"
+      }`}
+    >
+      <div className="min-w-0">
+        <p className={`font-semibold ${acabou ? "text-amber-900" : "text-slate-900"}`}>
+          Você usou {Math.min(plano.gratisUsados, GRATIS_LIMITE)} de {GRATIS_LIMITE} orçamentos grátis
+        </p>
+        {/* Barrinha: quanto do plano grátis já foi usado */}
+        <div className="mt-1.5 h-2 w-40 overflow-hidden rounded-full bg-slate-200" aria-hidden>
+          <div
+            className={`h-full rounded-full ${acabou ? "bg-amber-500" : "bg-blue-600"}`}
+            style={{ width: `${(Math.min(plano.gratisUsados, GRATIS_LIMITE) / GRATIS_LIMITE) * 100}%` }}
+          />
+        </div>
+      </div>
+      <Link href="/painel/assinatura/assinar" className="flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-blue-700 hover:bg-blue-50">
+        {acabou ? "Assinar por R$ 39,99/mês →" : "Ver plano ilimitado →"}
+      </Link>
+    </div>
   );
 }
