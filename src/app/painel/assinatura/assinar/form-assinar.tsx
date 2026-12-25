@@ -125,6 +125,17 @@ export function FormAssinar({ inicial }: { inicial: { nome: string; email: strin
         </button>
         <p className="text-center text-sm text-slate-600">Renovação mensal. Cancele quando quiser.</p>
         <p className="text-center text-xs text-slate-600">
+          Ao assinar, você concorda com os{" "}
+          <a href="/termos" target="_blank" rel="noopener noreferrer" className="font-medium text-blue-700 underline">
+            Termos de Uso
+          </a>{" "}
+          e as{" "}
+          <a href="/cancelamento" target="_blank" rel="noopener noreferrer" className="font-medium text-blue-700 underline">
+            Regras de Cancelamento
+          </a>
+          . Até 7 dias depois da primeira assinatura, você pode pedir o reembolso integral.
+        </p>
+        <p className="text-center text-xs text-slate-600">
           🔒 O pagamento é feito na página segura do Asaas. O OrçaFácil não vê nem guarda dados do seu cartão.
         </p>
       </div>

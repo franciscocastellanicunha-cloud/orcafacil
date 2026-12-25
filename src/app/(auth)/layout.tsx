@@ -1,3 +1,4 @@
+import { RodapeLegal } from "@/components/rodape-legal";
 import { Logo } from "@/components/ui";
 
 // Moldura das telas de login, cadastro e senha.
@@ -13,6 +14,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <p className="mt-6 text-center text-xs text-slate-600">
         Orçamentos profissionais para eletricistas.
       </p>
+      <RodapeLegal className="mt-2" />
     </main>
   );
 }

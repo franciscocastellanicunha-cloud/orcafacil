@@ -2,6 +2,8 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { versoesAtuais } from "@/lib/legal/dados";
+import { origemDoPedido } from "@/lib/legal/origem-pedido";
 import { createClient } from "@/lib/supabase/server";
 
 export type EstadoForm = {
@@ -82,14 +84,32 @@ export async function cadastrar(_: EstadoForm, formData: FormData): Promise<Esta
   if (senha !== confirmar) {
     return { erro: "As senhas não são iguais.", campos };
   }
+  if (formData.get("aceite_termos") !== "on" || formData.get("aceite_privacidade") !== "on") {
+    return { erro: "Para criar a conta, marque que leu e aceita os Termos de Uso e que está ciente da Política de Privacidade.", campos };
+  }
 
   const supabase = await createClient();
+
+  // O aceite vai junto com o cadastro: o banco grava quando a conta nasce (versões atuais,
+  // data e hora, IP e navegador). Se os documentos ainda não existirem, o aceite é pedido no primeiro acesso.
+  const versoes = await versoesAtuais(supabase);
+  const origemPedido = await origemDoPedido();
+  const aceite =
+    versoes.termos && versoes.privacidade
+      ? {
+          aceite_termos_versao: String(versoes.termos),
+          aceite_privacidade_versao: String(versoes.privacidade),
+          aceite_ip: origemPedido.ip ?? "",
+          aceite_navegador: origemPedido.navegador ?? "",
+        }
+      : {};
+
   const { data, error } = await supabase.auth.signUp({
     email,
     password: senha,
     options: {
       // Esses dados vão para a tabela "perfis" automaticamente (ver supabase/migrations).
-      data: { nome, telefone, empresa },
+      data: { nome, telefone, empresa, ...aceite },
       emailRedirectTo: `${await origem()}/auth/callback?next=/painel`,
     },
   });

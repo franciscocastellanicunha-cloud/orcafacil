@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { cadastrar, entrarComGoogle, type EstadoForm } from "@/app/auth/actions";
-import { Aviso, BotaoEnviar, BotaoGoogle, Campo, Divisor } from "@/components/ui";
+import { Aviso, BotaoEnviar, BotaoGoogle, CaixaAceite, Campo, Divisor, LinkDocumento } from "@/components/ui";
 
 export default function CadastroPage() {
   const [estado, acao] = useActionState<EstadoForm, FormData>(cadastrar, {});
@@ -40,6 +40,7 @@ export default function CadastroPage() {
       </div>
 
       <BotaoGoogle acao={entrarComGoogle} />
+      <p className="-mt-2 text-xs text-slate-600">Entrando com o Google, você lê e aceita os Termos de Uso no primeiro acesso.</p>
       <Divisor />
 
       <form action={acao} className="space-y-4">
@@ -88,6 +89,16 @@ export default function CadastroPage() {
           minLength={8}
           required
         />
+
+        <fieldset className="space-y-1 rounded-lg bg-slate-50 p-3 ring-1 ring-slate-200">
+          <legend className="sr-only">Documentos</legend>
+          <CaixaAceite name="aceite_termos">
+            Li e aceito os <LinkDocumento href="/termos">Termos de Uso</LinkDocumento>.
+          </CaixaAceite>
+          <CaixaAceite name="aceite_privacidade">
+            Li e estou ciente da <LinkDocumento href="/privacidade">Política de Privacidade</LinkDocumento>.
+          </CaixaAceite>
+        </fieldset>
 
         <BotaoEnviar carregando="Criando conta...">Criar conta</BotaoEnviar>
       </form>

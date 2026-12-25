@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseEnv } from "./env";
 
 // Páginas que qualquer pessoa pode abrir sem estar logada.
-const ROTAS_PUBLICAS = ["/login", "/cadastro", "/esqueci-senha", "/auth"];
+const ROTAS_PUBLICAS = ["/login", "/cadastro", "/esqueci-senha", "/auth", "/termos", "/privacidade", "/cancelamento", "/sobre"];
 
 // Páginas que não fazem sentido para quem já está logado.
 const ROTAS_SO_DESLOGADO = ["/login", "/cadastro", "/esqueci-senha"];

@@ -103,3 +103,22 @@ export function Divisor() {
     </div>
   );
 }
+
+// Caixa de aceite: começa SEMPRE desmarcada e o link abre o documento em outra aba.
+export function CaixaAceite({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg py-1 text-sm text-slate-800">
+      <input type="checkbox" name={name} required className="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-400 accent-blue-700" />
+      <span>{children}</span>
+    </label>
+  );
+}
+
+// Link para um documento legal dentro de um texto (abre em outra aba, para não perder o formulário).
+export function LinkDocumento({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-700 underline">
+      {children}
+    </a>
+  );
+}

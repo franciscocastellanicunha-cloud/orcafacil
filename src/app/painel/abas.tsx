@@ -10,7 +10,7 @@ const ABAS = [
   { href: "/painel/agenda", rotulo: "Agenda", icone: "📅", tambem: [] },
   { href: "/painel/orcamentos", rotulo: "Orçamentos", icone: "📄", tambem: [] },
   { href: "/painel/financeiro", rotulo: "Financeiro", icone: "💰", tambem: [] },
-  { href: "/painel/negocio", rotulo: "Meu negócio", icone: "⚙️", tambem: ["/painel/empresa", "/painel/servicos", "/painel/precos", "/painel/assinatura"] },
+  { href: "/painel/negocio", rotulo: "Meu negócio", icone: "⚙️", tambem: ["/painel/empresa", "/painel/servicos", "/painel/precos", "/painel/assinatura", "/painel/meus-dados"] },
 ] as const;
 
 const dentro = (pathname: string, href: string) => pathname === href || pathname.startsWith(href + "/");

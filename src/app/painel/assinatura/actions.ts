@@ -10,6 +10,7 @@ import {
   removerAssinaturaAsaas,
   type FormaAsaas,
 } from "@/lib/assinatura/asaas";
+import { esconderDocumento } from "@/lib/assinatura/historico";
 import { conferirPagador, type DadosPagador, type ErrosPagador } from "@/lib/assinatura/pagador";
 import { PRECO_CENTAVOS, situacaoDoPlano, type LinhaAssinatura } from "@/lib/assinatura/plano";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -95,6 +96,14 @@ export async function assinar(d: DadosPagador & { forma: "cartao" | "pix" }): Pr
       return { ok: false, mensagem: "O pagamento foi criado, mas não consegui salvar no app. Tente de novo em instantes." };
     }
 
+    // Quem pagou, para o comprovante: o documento já vai com parte escondida (o completo fica só no Asaas).
+    const pagador = await supabaseAdmin().rpc("registrar_pagador", {
+      p_usuario: user.id,
+      p_nome: d.nome.trim(),
+      p_documento: esconderDocumento(documentoLimpo),
+    });
+    if (pagador.error) console.error("Erro ao gravar pagador (rode o 010_legal.sql):", pagador.error.message);
+
     revalidatePath("/painel", "layout");
     return { ok: true, destino: primeiroVencimento === hoje ? "/painel/assinatura/aguardando" : "/painel/assinatura" };
   } catch (e) {
@@ -107,25 +116,58 @@ export async function assinar(d: DadosPagador & { forma: "cartao" | "pix" }): Pr
   }
 }
 
-// Cancelar: o Asaas para as próximas cobranças; o acesso continua até o fim do período pago.
-export async function cancelarAssinatura(): Promise<{ ok: boolean; mensagem: string }> {
+export type ResultadoCancelar = { ok: boolean; mensagem: string; registradoEm?: string; acessoAte?: string | null };
+
+// Guarda o pedido de cancelamento (data, hora e resultado). Só o servidor grava; se o 010 não rodou, segue sem.
+async function registrarCancelamento(usuarioId: string, resultado: "cancelada" | "falhou" | "ja_cancelada", detalhe: string, acessoAte: string | null, assinaturaId: string | null) {
+  try {
+    const { data, error } = await supabaseAdmin()
+      .from("cancelamentos")
+      .insert({ usuario_id: usuarioId, resultado, detalhe: detalhe.slice(0, 300), acesso_ate: acessoAte, asaas_assinatura_id: assinaturaId })
+      .select("solicitado_em")
+      .single();
+    if (error) throw new Error(error.message);
+    return data.solicitado_em as string;
+  } catch (e) {
+    console.error("Erro ao registrar cancelamento:", e instanceof Error ? e.message : e);
+    return new Date().toISOString();
+  }
+}
+
+// Cancelar: o Asaas para as próximas cobranças (e apaga as mensalidades ainda não pagas);
+// o acesso continua até o fim do período pago. Cada pedido fica registrado.
+export async function cancelarAssinatura(): Promise<ResultadoCancelar> {
   const ctx = await usuarioEAssinatura();
   if (!ctx) return { ok: false, mensagem: "Sua sessão expirou. Entre de novo." };
   const { user, linha } = ctx;
-  if (!linha?.asaas_assinatura_id || linha.cancelada_em) return { ok: false, mensagem: "Não há assinatura ativa para cancelar." };
+  const hoje = hojeEmBrasilia();
+  const acessoAte = linha?.pago_ate && linha.pago_ate >= hoje ? linha.pago_ate : null;
+
+  if (!linha?.asaas_assinatura_id || linha.cancelada_em) {
+    const registradoEm = await registrarCancelamento(user.id, "ja_cancelada", "Não havia assinatura ativa.", acessoAte, linha?.asaas_assinatura_id ?? null);
+    return { ok: false, mensagem: "Não há assinatura ativa para cancelar.", registradoEm };
+  }
 
   try {
     await removerAssinaturaAsaas(linha.asaas_assinatura_id);
   } catch (e) {
     // 404 = já não existe no Asaas: segue e marca como cancelada aqui.
     if (!(e instanceof ErroAsaas && e.status === 404)) {
-      return { ok: false, mensagem: "Não foi possível cancelar agora. Tente de novo em instantes." };
+      const registradoEm = await registrarCancelamento(
+        user.id,
+        "falhou",
+        e instanceof ErroAsaas ? `Asaas respondeu ${e.status}` : "Sem resposta do Asaas",
+        acessoAte,
+        linha.asaas_assinatura_id,
+      );
+      return { ok: false, mensagem: "Não foi possível cancelar agora. Nada foi alterado. Tente de novo em instantes.", registradoEm };
     }
   }
 
   const { error } = await supabaseAdmin().rpc("marcar_assinatura_cancelada", { p_usuario: user.id });
   if (error) console.error("Erro ao marcar cancelamento:", error.message); // o aviso do Asaas marca depois
 
+  const registradoEm = await registrarCancelamento(user.id, "cancelada", "Renovação automática desligada no Asaas.", acessoAte, linha.asaas_assinatura_id);
   revalidatePath("/painel", "layout");
-  return { ok: true, mensagem: "Assinatura cancelada. Nenhuma nova cobrança será feita." };
+  return { ok: true, mensagem: "Assinatura cancelada. Nenhuma nova cobrança será feita.", registradoEm, acessoAte };
 }

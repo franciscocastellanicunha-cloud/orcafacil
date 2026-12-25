@@ -5,7 +5,6 @@ import { dataBR, hojeEmBrasilia } from "@/lib/agenda/datas";
 import { carregarMinhaAssinatura } from "@/lib/assinatura/minha";
 import { GRATIS_LIMITE, type EstadoPlano } from "@/lib/assinatura/plano";
 import { createClient } from "@/lib/supabase/server";
-import { BotaoCancelar } from "./botao-cancelar";
 
 export const metadata = { title: "Minha assinatura | OrçaFácil" };
 
@@ -107,8 +106,29 @@ async function Conteudo() {
         </section>
       )}
 
+      <Link
+        href="/painel/assinatura/pagamentos"
+        className="flex min-h-14 items-center gap-3 rounded-2xl bg-white px-4 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50"
+      >
+        <span className="text-2xl" aria-hidden>
+          🧾
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold text-slate-900">Histórico de pagamentos</span>
+          <span className="block text-sm text-slate-600">Cobranças e comprovantes em PDF</span>
+        </span>
+        <span className="text-slate-500" aria-hidden>
+          ›
+        </span>
+      </Link>
+
       {renovando ? (
-        <BotaoCancelar acessoAte={linha?.pago_ate && linha.pago_ate >= hoje ? dataBR(linha.pago_ate) : null} />
+        <Link
+          href="/painel/assinatura/cancelar"
+          className="flex min-h-12 w-full items-center justify-center rounded-xl font-semibold text-red-700 ring-1 ring-red-200 hover:bg-red-50"
+        >
+          Cancelar assinatura
+        </Link>
       ) : (
         plano.estado !== "cancelada" || !plano.emDia ? (
           <Link
@@ -127,7 +147,12 @@ async function Conteudo() {
         )
       )}
 
-      <p className="text-center text-sm text-slate-600">Renovação mensal. Cancele quando quiser.</p>
+      <p className="text-center text-sm text-slate-600">
+        Renovação mensal. Cancele quando quiser.{" "}
+        <Link href="/cancelamento" className="font-medium text-blue-700 hover:underline">
+          Regras de cancelamento
+        </Link>
+      </p>
     </>
   );
 }

@@ -44,7 +44,7 @@ async function Conteudo() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const dados = await buscarDadosEmpresa(supabase, user.id);
+  const [dados, { data: admin }] = await Promise.all([buscarDadosEmpresa(supabase, user.id), supabase.rpc("eh_admin")]);
   const incompleto = !dados || !dados.nomeEmpresa || !dados.documento || !dados.logoUrl;
 
   return (
@@ -83,8 +83,10 @@ async function Conteudo() {
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
-        <Opcao href="/painel/assinatura" icone="⭐" titulo="Minha assinatura" texto="Plano, próxima cobrança, forma de pagamento e cancelamento" />
+      <section className="divide-y divide-slate-100 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
+        <Opcao href="/painel/assinatura" icone="⭐" titulo="Minha assinatura" texto="Plano, próxima cobrança, pagamentos e cancelamento" />
+        <Opcao href="/painel/meus-dados" icone="🔒" titulo="Privacidade e meus dados" texto="Documentos, o que você aceitou e pedidos sobre seus dados" />
+        {admin && <Opcao href="/admin" icone="🛠️" titulo="Área administrativa" texto="Fornecedor, documentos, aceites, cobranças e pedidos" />}
       </section>
 
       <section className="rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
