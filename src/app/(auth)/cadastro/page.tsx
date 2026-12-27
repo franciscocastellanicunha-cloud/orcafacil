@@ -1,13 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { cadastrar, entrarComGoogle, type EstadoForm } from "@/app/auth/actions";
+import { medir } from "@/lib/medicao";
 import { Aviso, BotaoEnviar, BotaoGoogle, CaixaAceite, Campo, Divisor, LinkDocumento } from "@/components/ui";
 
 export default function CadastroPage() {
   const [estado, acao] = useActionState<EstadoForm, FormData>(cadastrar, {});
   const c = estado.campos;
+
+  // Medição: conta criada pelo formulário (sem nenhum dado pessoal).
+  useEffect(() => {
+    if (estado.sucesso) medir("cadastro_concluido", { forma: "email" });
+  }, [estado.sucesso]);
 
   if (estado.sucesso) {
     return (

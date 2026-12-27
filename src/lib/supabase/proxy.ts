@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseEnv } from "./env";
 
 // Páginas que qualquer pessoa pode abrir sem estar logada.
-const ROTAS_PUBLICAS = ["/login", "/cadastro", "/esqueci-senha", "/auth", "/termos", "/privacidade", "/cancelamento", "/sobre"];
+const ROTAS_PUBLICAS = ["/login", "/cadastro", "/esqueci-senha", "/auth", "/termos", "/privacidade", "/cancelamento", "/sobre", "/robots.txt", "/sitemap.xml", "/opengraph-image"];
 
 // Páginas que não fazem sentido para quem já está logado.
 const ROTAS_SO_DESLOGADO = ["/login", "/cadastro", "/esqueci-senha"];
@@ -38,6 +38,11 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
+
+  // Página inicial: visitante vê o site de vendas; quem já tem conta vai direto para o painel.
+  if (pathname === "/") {
+    return user ? redirecionar(request, response, "/painel") : response;
+  }
 
   if (!user && !comeca(pathname, ROTAS_PUBLICAS)) {
     return redirecionar(request, response, "/login");
