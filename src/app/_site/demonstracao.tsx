@@ -85,11 +85,11 @@ export function Demonstracao() {
   const materiais = (sugestoesDoServico(servico.chave)?.materiais ?? []).slice(0, 4);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid items-start gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
       {/* Montagem */}
-      <div className="space-y-5 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-6">
+      <div className="space-y-8 rounded-3xl bg-slate-50 p-6 ring-1 ring-slate-200 sm:p-8">
         <fieldset>
-          <legend className="mb-2 text-lg font-bold text-slate-900">1. Escolha o serviço</legend>
+          <legend className="mb-3 text-lg font-bold text-slate-900">1. Escolha o serviço</legend>
           <div className="grid grid-cols-2 gap-2">
             {SERVICOS.map((s) => (
               <button
@@ -98,7 +98,7 @@ export function Demonstracao() {
                 onClick={() => escolherServico(s)}
                 aria-pressed={servico.chave === s.chave}
                 className={`min-h-14 rounded-xl px-3 py-2 text-left text-base font-semibold ring-1 ${
-                  servico.chave === s.chave ? "bg-blue-700 text-white ring-blue-700" : "bg-slate-50 text-slate-800 ring-slate-300 hover:bg-slate-100"
+                  servico.chave === s.chave ? "bg-blue-700 text-white ring-blue-700" : "bg-white text-slate-800 ring-slate-300 hover:bg-slate-100"
                 }`}
               >
                 {s.nome}
@@ -108,7 +108,7 @@ export function Demonstracao() {
         </fieldset>
 
         <fieldset>
-          <legend className="mb-2 text-lg font-bold text-slate-900">2. Qual a dificuldade?</legend>
+          <legend className="mb-3 text-lg font-bold text-slate-900">2. Qual a dificuldade?</legend>
           <div className="grid grid-cols-3 gap-2">
             {FAIXAS.map((f) => (
               <button
@@ -117,7 +117,7 @@ export function Demonstracao() {
                 onClick={() => escolherFaixa(f.valor)}
                 aria-pressed={faixa === f.valor}
                 className={`min-h-14 rounded-xl px-2 py-2 text-base font-semibold ring-1 ${
-                  faixa === f.valor ? "bg-blue-700 text-white ring-blue-700" : "bg-slate-50 text-slate-800 ring-slate-300 hover:bg-slate-100"
+                  faixa === f.valor ? "bg-blue-700 text-white ring-blue-700" : "bg-white text-slate-800 ring-slate-300 hover:bg-slate-100"
                 }`}
               >
                 {f.rotulo}
@@ -127,14 +127,14 @@ export function Demonstracao() {
           </div>
         </fieldset>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-4">
           <div>
-            <p id="rotulo-qtd" className="mb-2 text-lg font-bold text-slate-900">3. Quantidade</p>
+            <p id="rotulo-qtd" className="mb-3 text-lg font-bold text-slate-900">3. Quantidade</p>
             <div className="flex items-center gap-2" role="group" aria-labelledby="rotulo-qtd">
               <button
                 type="button"
                 onClick={() => (mexeu(), setQuantidade((q) => Math.max(1, q - 1)))}
-                className="h-12 w-12 rounded-xl bg-slate-100 text-2xl font-bold text-slate-900 ring-1 ring-slate-300"
+                className="h-12 w-12 rounded-xl bg-white text-2xl font-bold text-slate-900 ring-1 ring-slate-300"
                 aria-label="Diminuir quantidade"
               >
                 −
@@ -145,7 +145,7 @@ export function Demonstracao() {
               <button
                 type="button"
                 onClick={() => (mexeu(), setQuantidade((q) => Math.min(99, q + 1)))}
-                className="h-12 w-12 rounded-xl bg-slate-100 text-2xl font-bold text-slate-900 ring-1 ring-slate-300"
+                className="h-12 w-12 rounded-xl bg-white text-2xl font-bold text-slate-900 ring-1 ring-slate-300"
                 aria-label="Aumentar quantidade"
               >
                 +
@@ -154,7 +154,7 @@ export function Demonstracao() {
             {unidadeTexto && <p className="mt-1 text-sm text-slate-600">{unidadeTexto}</p>}
           </div>
           <div>
-            <label htmlFor="valor-demo" className="mb-2 block text-lg font-bold text-slate-900">
+            <label htmlFor="valor-demo" className="mb-3 block text-lg font-bold text-slate-900">
               4. Valor {servico.unidade === "metro" ? "por metro" : "cada"}
             </label>
             <div className="flex h-12 items-center rounded-xl bg-white ring-1 ring-slate-300 focus-within:ring-2 focus-within:ring-blue-700">
@@ -173,8 +173,8 @@ export function Demonstracao() {
         </div>
 
         {materiais.length > 0 && (
-          <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-950 ring-1 ring-amber-200">
-            <p className="font-semibold">No app, aparecem os materiais deste serviço:</p>
+          <div className="rounded-2xl bg-amber-50 p-4 text-sm leading-relaxed text-amber-950 ring-1 ring-amber-200">
+            <p className="mb-1 font-semibold">No app, aparecem os materiais deste serviço:</p>
             <p>{materiais.map((m) => m.nome).join(" · ")}</p>
           </div>
         )}
@@ -190,20 +190,20 @@ export function Demonstracao() {
       </div>
 
       {/* Orçamento se formando */}
-      <div className="space-y-4">
-        <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-6" aria-live="polite">
-          <div className="mb-3 flex items-center justify-between border-b border-slate-200 pb-3">
+      <div className="space-y-5 lg:sticky lg:top-24">
+        <div className="rounded-3xl bg-white p-6 shadow-md ring-1 ring-slate-200 sm:p-8" aria-live="polite">
+          <div className="mb-4 flex items-center justify-between gap-3 border-b border-slate-200 pb-4">
             <p className="text-xl font-bold text-slate-900">Orçamento</p>
             <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900">Valores de exemplo</span>
           </div>
           {itens.length === 0 ? (
-            <p className="py-6 text-center text-base text-slate-600">
+            <p className="py-10 text-center text-base leading-relaxed text-slate-500">
               Escolha um serviço e toque em <strong>Colocar no orçamento</strong>.
             </p>
           ) : (
             <ul className="divide-y divide-slate-100">
               {itens.map((i) => (
-                <li key={i.id} className="flex items-start justify-between gap-3 py-2.5 text-base">
+                <li key={i.id} className="flex items-start justify-between gap-3 py-3.5 text-base">
                   <span className="text-slate-800">
                     {i.quantidade}
                     {i.unidade}× {i.nome}
@@ -224,20 +224,20 @@ export function Demonstracao() {
               ))}
             </ul>
           )}
-          <div className="mt-3 flex justify-between border-t border-slate-200 pt-3 text-xl font-bold text-slate-900">
+          <div className="mt-4 flex justify-between border-t border-slate-200 pt-4 text-xl font-bold text-slate-900">
             <span>Total</span>
             <span>{formatarDinheiro(total)}</span>
           </div>
         </div>
         {itens.length > 0 && (
-          <div className="rounded-2xl bg-blue-50 p-5 text-center ring-1 ring-blue-100">
-            <p className="mb-3 text-base text-slate-800">
+          <div className="rounded-3xl bg-blue-50 p-6 text-center ring-1 ring-blue-100 sm:p-8">
+            <p className="mb-5 text-base leading-relaxed text-slate-700">
               No app, esse orçamento sai em PDF com o nome da sua empresa, pronto para mandar no WhatsApp.
             </p>
             <BotaoCadastro lugar="demonstracao" className="w-full sm:w-auto" />
           </div>
         )}
-        <p className="text-sm text-slate-600">
+        <p className="px-1 text-sm leading-relaxed text-slate-500">
           Os preços são só exemplos para Brasília. No app, você usa os seus preços. Nada desta demonstração é salvo.
         </p>
       </div>

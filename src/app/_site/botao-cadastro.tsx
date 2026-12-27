@@ -26,7 +26,7 @@ export function BotaoCadastro({
     <Link
       href="/cadastro"
       onClick={() => medir("clique_cadastro", { lugar })}
-      className={`${pequeno ? "min-h-11 px-4 text-base" : "min-h-14 px-6 text-lg"} inline-flex items-center justify-center rounded-xl text-center font-bold shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 ${cores} ${className}`}
+      className={`${pequeno ? "min-h-11 px-4 text-base" : "min-h-14 px-4 text-[1.05rem] sm:px-7 sm:text-lg"} inline-flex items-center justify-center rounded-xl text-center font-bold shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 ${cores} ${className}`}
     >
       {texto}
     </Link>
