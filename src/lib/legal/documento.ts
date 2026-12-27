@@ -47,7 +47,10 @@ export function documentoDoFornecedor(f: Fornecedor) {
 }
 
 // Valores dos campos {{ }}. Texto vazio = ainda não informado.
-export function camposDoDocumento(f: Fornecedor, extras: { preco: string; limiteGratis: number; toleranciaDias: number }) {
+export function camposDoDocumento(
+  f: Fornecedor,
+  extras: { preco: string; limiteGratis: number; toleranciaDias: number; precoAnual?: string; precoAnualMes?: string; descontoAnual?: number },
+) {
   return {
     nome_fantasia: f.nomeFantasia || "OrçaFácil",
     fornecedor_nome: f.nomeEmpresarial,
@@ -58,6 +61,9 @@ export function camposDoDocumento(f: Fornecedor, extras: { preco: string; limite
     fornecedor_responsavel: f.responsavel,
     encarregado: f.encarregado || f.responsavel,
     preco: extras.preco,
+    preco_anual: extras.precoAnual ?? "",
+    preco_anual_mes: extras.precoAnualMes ?? "",
+    desconto_anual: extras.descontoAnual === undefined ? "" : String(extras.descontoAnual),
     limite_gratis: String(extras.limiteGratis),
     tolerancia_dias: String(extras.toleranciaDias),
   } satisfies Record<string, string>;

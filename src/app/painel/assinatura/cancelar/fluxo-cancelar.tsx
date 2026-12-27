@@ -12,7 +12,9 @@ const dataBR = (iso: string) => iso.split("-").reverse().join("/");
 export type DadosCancelamento = {
   ativa: boolean; // tem assinatura que renova
   plano: string;
-  valor: string;
+  valor: string; // "R$ 39,99 por mês" ou "R$ 431,89 por ano"
+  // Plano anual pago: conta do reembolso dos meses não usados (depois dos 7 dias).
+  anual: { pago: string; meses: number; descontar: string; devolver: string; devolverCentavos: number; precoMensal: string } | null;
   forma: string | null;
   proximaCobranca: string | null;
   acessoAte: string | null; // último dia pago (AAAA-MM-DD)
@@ -46,6 +48,29 @@ function PedirReembolso({ d }: { d: DadosCancelamento }) {
           Você está no prazo de arrependimento (até <strong>{d.arrependimento.ate ? dataBR(d.arrependimento.ate) : ""}</strong>): pode pedir a devolução
           integral do que pagou.
         </p>
+      ) : d.anual ? (
+        <div className="space-y-2 text-sm text-slate-700">
+          <p>
+            No plano anual, devolvemos os meses que você não usou. Os meses usados são cobrados pelo preço do mensal ({d.anual.precoMensal}), sem o desconto.
+          </p>
+          <dl className="divide-y divide-slate-100 rounded-lg bg-slate-50 px-3">
+            <div className="flex justify-between gap-3 py-1.5">
+              <dt>Valor pago no ano</dt>
+              <dd className="font-semibold text-slate-900">{d.anual.pago}</dd>
+            </div>
+            <div className="flex justify-between gap-3 py-1.5">
+              <dt>
+                {d.anual.meses} {d.anual.meses === 1 ? "mês usado" : "meses usados"} × {d.anual.precoMensal}
+              </dt>
+              <dd className="font-semibold text-slate-900">− {d.anual.descontar}</dd>
+            </div>
+            <div className="flex justify-between gap-3 py-1.5">
+              <dt className="font-semibold text-slate-900">Você recebe de volta</dt>
+              <dd className="font-bold text-slate-900">{d.anual.devolver}</dd>
+            </div>
+          </dl>
+          <p>O valor pode mudar se o pedido for analisado em outro mês. Com o reembolso, o acesso ilimitado termina no dia em que ele for feito.</p>
+        </div>
       ) : (
         <p className="text-sm text-slate-700">
           O prazo de arrependimento (7 dias depois da primeira assinatura) já passou: o mês em andamento não é devolvido de forma proporcional. Se houve cobrança
@@ -64,14 +89,26 @@ function PedirReembolso({ d }: { d: DadosCancelamento }) {
             iniciar(async () => {
               const r = await abrirSolicitacao(
                 "reembolso",
-                d.arrependimento.dentro ? "Pedido dentro do prazo de arrependimento (7 dias)." : "Pedido de reembolso por cobrança indevida.",
+                d.arrependimento.dentro
+                  ? "Pedido dentro do prazo de arrependimento (7 dias)."
+                  : d.anual
+                    ? `Plano anual: reembolso dos meses não usados. Pago ${d.anual.pago} − ${d.anual.meses} × ${d.anual.precoMensal} = ${d.anual.devolver}.`
+                    : "Pedido de reembolso por cobrança indevida.",
               );
               setMsg({ ok: r.ok, texto: r.mensagem });
             })
           }
           className="min-h-11 w-full rounded-lg font-semibold text-blue-700 ring-1 ring-blue-200 hover:bg-blue-50 disabled:opacity-60"
         >
-          {ocupado ? "Enviando..." : d.arrependimento.dentro ? "Pedir reembolso integral" : "Pedir reembolso de cobrança indevida"}
+          {ocupado
+            ? "Enviando..."
+            : d.arrependimento.dentro
+              ? "Pedir reembolso integral"
+              : d.anual
+                ? d.anual.devolverCentavos > 0
+                  ? `Pedir reembolso de ${d.anual.devolver}`
+                  : "Pedir reembolso de cobrança indevida"
+                : "Pedir reembolso de cobrança indevida"}
         </button>
       )}
     </div>
@@ -140,7 +177,7 @@ export function FluxoCancelar({ d }: { d: DadosCancelamento }) {
           </div>
           <div className="flex justify-between gap-3 py-2">
             <dt className="text-slate-600">Valor</dt>
-            <dd className="font-semibold text-slate-900">{d.valor} por mês</dd>
+            <dd className="font-semibold text-slate-900">{d.valor}</dd>
           </div>
           {d.forma && (
             <div className="flex justify-between gap-3 py-2">
@@ -174,7 +211,7 @@ export function FluxoCancelar({ d }: { d: DadosCancelamento }) {
           </Item>
           {d.emAberto && (
             <Item icone="🧾">
-              A mensalidade {d.emAberto.atrasada ? "atrasada" : "em aberto"} (vencimento {dataBR(d.emAberto.vencimento)}) <strong>é cancelada junto</strong>: você
+              A cobrança {d.emAberto.atrasada ? "atrasada" : "em aberto"} (vencimento {dataBR(d.emAberto.vencimento)}) <strong>é cancelada junto</strong>: você
               não precisa pagá-la.
             </Item>
           )}

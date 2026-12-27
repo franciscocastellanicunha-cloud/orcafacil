@@ -3,9 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { inputBase } from "@/components/controles";
-import { excluirContaDoPedido, responderPedido } from "../actions";
+import { encerrarAcessoDoPedido, excluirContaDoPedido, responderPedido } from "../actions";
 
-export function ResponderPedido({ id, exclusao }: { id: string; exclusao: boolean }) {
+export type InfoAnual = { conta: string; acessoAte: string | null; encerrado: boolean };
+
+export function ResponderPedido({ id, exclusao, anual }: { id: string; exclusao: boolean; anual?: InfoAnual | null }) {
   const router = useRouter();
   const [resposta, setResposta] = useState("");
   const [confirmacao, setConfirmacao] = useState("");
@@ -21,6 +23,26 @@ export function ResponderPedido({ id, exclusao }: { id: string; exclusao: boolea
 
   return (
     <div className="space-y-2 border-t border-slate-100 pt-2">
+      {anual && (
+        <div className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
+          <p className="font-semibold">Plano anual: {anual.conta}</p>
+          <p>
+            1) Faça o estorno desse valor no painel do Asaas (estorno parcial da cobrança anual). 2) Encerre o acesso aqui. 3) Conclua o pedido com a resposta.
+          </p>
+          {anual.encerrado ? (
+            <p className="font-semibold text-green-800">✓ Acesso já encerrado{anual.acessoAte ? ` (vale até ${anual.acessoAte.split("-").reverse().join("/")})` : ""}.</p>
+          ) : (
+            <button
+              type="button"
+              disabled={ocupado}
+              onClick={() => executar(() => encerrarAcessoDoPedido(id))}
+              className="min-h-11 w-full rounded-lg bg-amber-500 font-semibold text-slate-900 disabled:opacity-60"
+            >
+              Encerrar o acesso ilimitado hoje
+            </button>
+          )}
+        </div>
+      )}
       <label className="block">
         <span className="mb-1 block text-sm font-medium text-slate-700">Resposta para o usuário</span>
         <textarea value={resposta} onChange={(e) => setResposta(e.target.value)} rows={2} maxLength={1000} className={`${inputBase} border-slate-300`} />

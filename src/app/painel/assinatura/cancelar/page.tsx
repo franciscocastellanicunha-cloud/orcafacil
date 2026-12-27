@@ -5,7 +5,7 @@ import { hojeEmBrasilia } from "@/lib/agenda/datas";
 import { prazoArrependimento, primeiraConfirmacao } from "@/lib/assinatura/historico";
 import { carregarCancelamentos, carregarHistorico } from "@/lib/assinatura/historico-dados";
 import { carregarMinhaAssinatura } from "@/lib/assinatura/minha";
-import { PRECO_CENTAVOS } from "@/lib/assinatura/plano";
+import { PERIODOS, reembolsoAnual } from "@/lib/assinatura/plano";
 import { dataHoraBR } from "@/lib/legal/datas";
 import { formatarDinheiro } from "@/lib/orcamento/calculos";
 import { createClient } from "@/lib/supabase/server";
@@ -57,17 +57,31 @@ async function Conteudo() {
     );
   }
 
-  const { linha, emAberto } = minha;
+  const { linha, emAberto, periodo } = minha;
   const lista = historico ?? [];
   const ativa = !!linha?.asaas_assinatura_id && !linha.cancelada_em;
+
+  // Anual: conta do reembolso depois dos 7 dias (valor pago − meses usados × preço do mensal).
+  const anualPago = lista.find((c) => c.situacao === "paga" && c.meses === 12 && c.vencimento <= hoje);
+  const contaAnual = anualPago ? { ...reembolsoAnual(anualPago.valorCentavos, anualPago.vencimento, hoje), pagoCentavos: anualPago.valorCentavos } : null;
 
   return (
     <>
       <FluxoCancelar
         d={{
           ativa,
-          plano: "OrçaFácil ilimitado",
-          valor: formatarDinheiro(PRECO_CENTAVOS),
+          plano: `OrçaFácil ilimitado (${PERIODOS[periodo].rotulo.toLowerCase()})`,
+          valor: `${formatarDinheiro(PERIODOS[periodo].centavos)} ${PERIODOS[periodo].por}`,
+          anual: contaAnual
+            ? {
+                pago: formatarDinheiro(contaAnual.pagoCentavos),
+                meses: contaAnual.meses,
+                descontar: formatarDinheiro(contaAnual.descontarCentavos),
+                devolver: formatarDinheiro(contaAnual.devolverCentavos),
+                devolverCentavos: contaAnual.devolverCentavos,
+                precoMensal: formatarDinheiro(PERIODOS.mensal.centavos),
+              }
+            : null,
           forma: linha?.forma === "pix" ? "Pix" : linha?.forma === "cartao" ? "Cartão de crédito" : null,
           proximaCobranca: ativa ? minha.proximaCobranca : null,
           acessoAte: linha?.pago_ate && linha.pago_ate >= hoje ? linha.pago_ate : null,

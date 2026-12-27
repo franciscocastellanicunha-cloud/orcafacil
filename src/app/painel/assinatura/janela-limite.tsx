@@ -27,7 +27,7 @@ export function JanelaLimite({ onAgoraNao }: { onAgoraNao?: () => void }) {
           Você usou seus 5 orçamentos grátis
         </h2>
         <p className="text-slate-700">
-          Assine por <strong>R$ 39,99/mês</strong> para criar orçamentos ilimitados. Seus orçamentos e clientes continuam
+          Assine por <strong>R$ 39,99/mês</strong> (ou R$ 431,89/ano, com 10% de desconto) para criar orçamentos ilimitados. Seus orçamentos e clientes continuam
           disponíveis.
         </p>
         <div className="space-y-2">

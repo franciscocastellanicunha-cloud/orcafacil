@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { situacaoDoPlano, type LinhaAssinatura } from "./plano.ts";
+import { ANUAL_POR_MES_CENTAVOS, ECONOMIA_ANUAL_CENTAVOS, PRECO_ANUAL_CENTAVOS, mesesUsados, reembolsoAnual, situacaoDoPlano, type LinhaAssinatura } from "./plano.ts";
 
 const base: LinhaAssinatura = { gratis_usados: 0, forma: null, pago_ate: null, cancelada_em: null, asaas_assinatura_id: null };
 
@@ -50,4 +50,24 @@ test("assinatura vencida ainda usa os grátis que sobraram", () => {
   assert.equal(s.estado, "vencida");
   assert.equal(s.podeCriar, true);
   assert.equal(s.gratisRestantes, 3);
+});
+
+test("anual: 10% de desconto sobre 12 mensalidades", () => {
+  assert.equal(PRECO_ANUAL_CENTAVOS, Math.round(3999 * 12 * 0.9));
+  assert.equal(ANUAL_POR_MES_CENTAVOS, 3599);
+  assert.equal(ECONOMIA_ANUAL_CENTAVOS, 4799);
+});
+
+test("meses usados contam o mês em andamento", () => {
+  assert.equal(mesesUsados("2027-01-20", "2027-01-20"), 1);
+  assert.equal(mesesUsados("2027-01-20", "2027-02-19"), 1);
+  assert.equal(mesesUsados("2027-01-20", "2027-02-20"), 2);
+  assert.equal(mesesUsados("2027-01-20", "2027-03-25"), 3);
+  assert.equal(mesesUsados("2027-01-20", "2028-06-01"), 12);
+  assert.equal(mesesUsados("2027-01-20", "2027-01-10"), 0);
+});
+
+test("reembolso do anual: valor pago menos meses usados pelo preço cheio", () => {
+  assert.deepEqual(reembolsoAnual(43189, "2027-01-20", "2027-03-25"), { meses: 3, descontarCentavos: 11997, devolverCentavos: 31192 });
+  assert.equal(reembolsoAnual(43189, "2027-01-20", "2027-12-25").devolverCentavos, 0); // 12 × 39,99 > 431,89
 });

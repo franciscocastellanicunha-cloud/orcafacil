@@ -3,7 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { dataBR, hojeEmBrasilia } from "@/lib/agenda/datas";
 import { carregarMinhaAssinatura } from "@/lib/assinatura/minha";
-import { GRATIS_LIMITE, type EstadoPlano } from "@/lib/assinatura/plano";
+import { DESCONTO_ANUAL_PERCENTUAL, GRATIS_LIMITE, PERIODOS, type EstadoPlano } from "@/lib/assinatura/plano";
+import { formatarDinheiro } from "@/lib/orcamento/calculos";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Minha assinatura | OrçaFácil" };
@@ -58,7 +59,8 @@ async function Conteudo() {
     );
   }
 
-  const { linha, plano, emAberto } = minha;
+  const { linha, plano, emAberto, periodo } = minha;
+  const valorPlano = `${formatarDinheiro(PERIODOS[periodo].centavos)} ${PERIODOS[periodo].por}`;
   const temAssinatura = !!linha?.asaas_assinatura_id;
   const renovando = temAssinatura && !linha?.cancelada_em;
   const selo = minha.aguardandoPrimeiroPagamento ? { texto: "Aguardando pagamento", cor: "bg-amber-100 text-amber-900" } : SELO[plano.estado];
@@ -72,7 +74,8 @@ async function Conteudo() {
         </div>
 
         <div className="mt-2 divide-y divide-slate-100">
-          {temAssinatura && <Linha rotulo="Valor">R$ 39,99 por mês</Linha>}
+          {temAssinatura && <Linha rotulo="Plano">{PERIODOS[periodo].rotulo}</Linha>}
+          {temAssinatura && <Linha rotulo="Valor">{valorPlano}</Linha>}
           {temAssinatura && <Linha rotulo="Forma de pagamento">{linha?.forma === "pix" ? "⚡ Pix" : "💳 Cartão de crédito"}</Linha>}
           {renovando && minha.proximaCobranca && <Linha rotulo="Próxima cobrança">{dataBR(minha.proximaCobranca)}</Linha>}
           {linha?.cancelada_em && linha.pago_ate && plano.emDia && <Linha rotulo="Acesso ilimitado até">{dataBR(linha.pago_ate)}</Linha>}
@@ -90,7 +93,7 @@ async function Conteudo() {
           className={`space-y-2 rounded-2xl p-5 ring-1 ${emAberto.vencimento < hoje ? "bg-red-50 ring-red-200" : "bg-amber-50 ring-amber-200"}`}
         >
           <p className={`font-semibold ${emAberto.vencimento < hoje ? "text-red-900" : "text-amber-900"}`}>
-            {emAberto.vencimento < hoje ? "Mensalidade atrasada" : "Mensalidade a pagar"}: vence {dataBR(emAberto.vencimento)}
+            {emAberto.vencimento < hoje ? "Pagamento atrasado" : "Pagamento a fazer"}: vence {dataBR(emAberto.vencimento)}
           </p>
           {plano.estado === "atrasada" && (
             <p className="text-sm text-red-900">Pague em até 3 dias após o vencimento para continuar criando orçamentos.</p>
@@ -101,7 +104,7 @@ async function Conteudo() {
             rel="noopener noreferrer"
             className="flex min-h-12 w-full items-center justify-center rounded-xl bg-blue-700 font-semibold text-white hover:bg-blue-800"
           >
-            Pagar R$ 39,99 ↗
+            Pagar {formatarDinheiro(emAberto.valorCentavos)} ↗
           </a>
         </section>
       )}
@@ -122,6 +125,25 @@ async function Conteudo() {
         </span>
       </Link>
 
+      {/* Mensal em dia: oferece o anual (começa quando o mês pago acabar). */}
+      {renovando && periodo === "mensal" && plano.estado === "ativa" && (
+        <Link
+          href="/painel/assinatura/assinar?periodo=anual"
+          className="flex min-h-14 items-center gap-3 rounded-2xl bg-amber-50 px-4 ring-1 ring-amber-200 hover:bg-amber-100"
+        >
+          <span className="text-2xl" aria-hidden>
+            💰
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold text-slate-900">Mudar para o anual e economizar {DESCONTO_ANUAL_PERCENTUAL}%</span>
+            <span className="block text-sm text-slate-700">{formatarDinheiro(PERIODOS.anual.centavos)} por ano. Começa quando o mês pago acabar.</span>
+          </span>
+          <span className="text-slate-500" aria-hidden>
+            ›
+          </span>
+        </Link>
+      )}
+
       {renovando ? (
         <Link
           href="/painel/assinatura/cancelar"
@@ -135,7 +157,7 @@ async function Conteudo() {
             href="/painel/assinatura/assinar"
             className="flex min-h-14 w-full items-center justify-center rounded-xl bg-blue-700 text-lg font-semibold text-white hover:bg-blue-800"
           >
-            {temAssinatura ? "Assinar de novo" : "Assinar por R$ 39,99/mês"}
+            {temAssinatura ? "Assinar de novo" : "Assinar: mensal ou anual"}
           </Link>
         ) : (
           <Link
@@ -148,7 +170,7 @@ async function Conteudo() {
       )}
 
       <p className="text-center text-sm text-slate-600">
-        Renovação mensal. Cancele quando quiser.{" "}
+        {temAssinatura && periodo === "anual" ? "Renovação anual." : "Renovação mensal."} Cancele quando quiser.{" "}
         <Link href="/cancelamento" className="font-medium text-blue-700 hover:underline">
           Regras de cancelamento
         </Link>

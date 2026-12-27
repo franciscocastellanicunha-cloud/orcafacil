@@ -12,7 +12,7 @@ import {
 } from "@/lib/assinatura/asaas";
 import { esconderDocumento } from "@/lib/assinatura/historico";
 import { conferirPagador, type DadosPagador, type ErrosPagador } from "@/lib/assinatura/pagador";
-import { PRECO_CENTAVOS, situacaoDoPlano, type LinhaAssinatura } from "@/lib/assinatura/plano";
+import { PERIODOS, ehPeriodo, situacaoDoPlano, type LinhaAssinatura, type Periodo } from "@/lib/assinatura/plano";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -37,11 +37,21 @@ export type ResultadoAssinar =
   | { ok: true; destino: "/painel/assinatura/aguardando" | "/painel/assinatura" }
   | { ok: false; mensagem: string; erros?: ErrosPagador };
 
-// Assinar: cria (ou reaproveita) o cliente e a assinatura mensal no Asaas.
-// O VALOR é definido aqui no servidor (R$ 39,99); o navegador só escolhe cartão ou Pix.
+// Período atual da assinatura (011_plano_anual.sql). Sem o 011, todo mundo é mensal.
+async function periodoAtual(usuarioId: string): Promise<{ periodo: Periodo; tem011: boolean }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("assinaturas").select("periodo").eq("usuario_id", usuarioId).maybeSingle();
+  if (error) return { periodo: "mensal", tem011: false };
+  return { periodo: ehPeriodo(data?.periodo) ? data.periodo : "mensal", tem011: true };
+}
+
+// Assinar: cria (ou reaproveita) o cliente e a assinatura (mensal ou anual) no Asaas.
+// O VALOR é definido aqui no servidor (R$ 39,99 por mês ou R$ 431,89 por ano); o navegador só escolhe
+// o período e cartão ou Pix.
 // O acesso NÃO é liberado aqui: só quando o aviso de pagamento do Asaas chegar (webhook).
-export async function assinar(d: DadosPagador & { forma: "cartao" | "pix" }): Promise<ResultadoAssinar> {
+export async function assinar(d: DadosPagador & { forma: "cartao" | "pix"; periodo: Periodo }): Promise<ResultadoAssinar> {
   if (d.forma !== "cartao" && d.forma !== "pix") return { ok: false, mensagem: "Escolha cartão ou Pix." };
+  if (!ehPeriodo(d.periodo)) return { ok: false, mensagem: "Escolha o plano mensal ou anual." };
   const { erros, documentoLimpo } = conferirPagador(d);
   if (Object.keys(erros).length) return { ok: false, mensagem: "Confira os campos destacados.", erros };
 
@@ -49,6 +59,11 @@ export async function assinar(d: DadosPagador & { forma: "cartao" | "pix" }): Pr
   if (!ctx) return { ok: false, mensagem: "Sua sessão expirou. Entre de novo." };
   if (ctx.semSql) return { ok: false, mensagem: "Assinatura indisponível: rode o SQL 009_assinatura.sql no Supabase." };
   const { user, linha } = ctx;
+
+  const atualPeriodo = await periodoAtual(user.id);
+  if (d.periodo === "anual" && !atualPeriodo.tem011) {
+    return { ok: false, mensagem: "Plano anual indisponível: rode o SQL 011_plano_anual.sql no Supabase." };
+  }
 
   const hoje = hojeEmBrasilia();
   const plano = situacaoDoPlano(linha, hoje);
@@ -59,14 +74,17 @@ export async function assinar(d: DadosPagador & { forma: "cartao" | "pix" }): Pr
     if (linha?.asaas_assinatura_id && !linha.cancelada_em) {
       const atual = await buscarAssinaturaAsaas(linha.asaas_assinatura_id).catch(() => null);
       const ativa = atual && !atual.deleted && atual.status === "ACTIVE";
-      if (ativa && atual.billingType === formaAsaas) {
+      const mesmoPeriodo = atualPeriodo.periodo === d.periodo;
+      if (ativa && atual.billingType === formaAsaas && mesmoPeriodo) {
         // Mesma forma: reaproveita (em dia = vai para Minha assinatura; senão, para pagar a cobrança aberta).
         return { ok: true, destino: plano.emDia ? "/painel/assinatura" : "/painel/assinatura/aguardando" };
       }
-      if (ativa && plano.emDia) {
+      if (ativa && plano.emDia && mesmoPeriodo) {
         return { ok: false, mensagem: "Você já é assinante. Para trocar a forma de pagamento, cancele e assine de novo no fim do período." };
       }
-      // Forma diferente e nada pago em aberto: troca (a antiga é removida no Asaas).
+      // Troca de período (mensal ↔ anual) ou forma diferente sem nada pago em aberto:
+      // a antiga é removida no Asaas (o que já foi pago continua valendo) e a nova
+      // só cobra quando o período pago acabar (veja primeiroVencimento abaixo).
       if (ativa) await removerAssinaturaAsaas(linha.asaas_assinatura_id);
     }
 
@@ -80,9 +98,10 @@ export async function assinar(d: DadosPagador & { forma: "cartao" | "pix" }): Pr
     const assinaturaId = await criarAssinaturaAsaas({
       clienteId,
       forma: formaAsaas,
-      valorCentavos: PRECO_CENTAVOS,
+      valorCentavos: PERIODOS[d.periodo].centavos,
       primeiroVencimento,
       usuarioId: user.id,
+      periodo: d.periodo,
     });
 
     const { error } = await supabaseAdmin().rpc("registrar_assinatura_asaas", {
@@ -90,6 +109,7 @@ export async function assinar(d: DadosPagador & { forma: "cartao" | "pix" }): Pr
       p_cliente_id: clienteId,
       p_assinatura_id: assinaturaId,
       p_forma: d.forma,
+      ...(atualPeriodo.tem011 ? { p_periodo: d.periodo } : {}),
     });
     if (error) {
       console.error("Erro ao registrar assinatura:", error.message);

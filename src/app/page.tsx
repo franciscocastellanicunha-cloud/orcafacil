@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/ui";
-import { GRATIS_LIMITE } from "@/lib/assinatura/plano";
+import { ANUAL_POR_MES_CENTAVOS, DESCONTO_ANUAL_PERCENTUAL, ECONOMIA_ANUAL_CENTAVOS, GRATIS_LIMITE, PRECO_ANUAL_CENTAVOS, PRECO_CENTAVOS } from "@/lib/assinatura/plano";
+import { formatarDinheiro } from "@/lib/orcamento/calculos";
 import { DEPOIMENTOS, EM_BREVE, SITE_URL, linkWhatsAppDuvidas } from "@/lib/site";
 import { BarraFixaCelular, BotaoCadastro } from "./_site/botao-cadastro";
 import { Demonstracao } from "./_site/demonstracao";
@@ -38,6 +39,9 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
+const MENSAL = formatarDinheiro(PRECO_CENTAVOS);
+const ANUAL = formatarDinheiro(PRECO_ANUAL_CENTAVOS);
+
 const PERGUNTAS = [
   {
     p: "Preciso pagar para testar?",
@@ -45,7 +49,7 @@ const PERGUNTAS = [
   },
   {
     p: `O que acontece depois dos ${GRATIS_LIMITE} orçamentos?`,
-    r: "Você só deixa de criar orçamentos novos. Os orçamentos que já fez, a agenda, o financeiro e os seus preços continuam funcionando. Para voltar a criar, é só assinar por R$ 39,99 por mês.",
+    r: `Você só deixa de criar orçamentos novos. Os orçamentos que já fez, a agenda, o financeiro e os seus preços continuam funcionando. Para voltar a criar, é só assinar: ${MENSAL} por mês, ou ${ANUAL} por ano com ${DESCONTO_ANUAL_PERCENTUAL}% de desconto.`,
   },
   {
     p: "Funciona no celular?",
@@ -53,7 +57,7 @@ const PERGUNTAS = [
   },
   {
     p: "Como cancelo?",
-    r: "No próprio app: Meu negócio → Minha assinatura → Cancelar assinatura. Não tem multa nem fidelidade. Você continua usando até o fim do mês já pago. Nos 7 primeiros dias depois do primeiro pagamento, dá para pedir o dinheiro de volta.",
+    r: "No próprio app: Meu negócio → Minha assinatura → Cancelar assinatura. Não tem multa nem fidelidade. Você continua usando até o fim do mês já pago. Nos 7 primeiros dias depois do primeiro pagamento, dá para pedir o dinheiro de volta. No plano anual, depois disso você recebe de volta os meses que não usou (os usados são cobrados pelo preço do mensal).",
   },
   {
     p: "Meus dados ficam seguros?",
@@ -180,7 +184,8 @@ export default function SiteDeVendas() {
       url: SITE_URL,
       offers: [
         { "@type": "Offer", name: "Grátis", price: "0", priceCurrency: "BRL" },
-        { "@type": "Offer", name: "Assinatura mensal", price: "39.99", priceCurrency: "BRL" },
+        { "@type": "Offer", name: "Assinatura mensal", price: (PRECO_CENTAVOS / 100).toFixed(2), priceCurrency: "BRL" },
+        { "@type": "Offer", name: "Assinatura anual", price: (PRECO_ANUAL_CENTAVOS / 100).toFixed(2), priceCurrency: "BRL" },
       ],
     },
     {
@@ -452,9 +457,23 @@ export default function SiteDeVendas() {
             <div className="relative flex flex-col rounded-3xl bg-slate-900 p-8 text-white shadow-lg ring-2 ring-amber-400 sm:p-10">
               <h3 className="text-xl font-bold">Assinatura</h3>
               <p className="mt-4 text-5xl font-black tracking-tight">
-                R$ 39,99<span className="text-xl font-semibold text-slate-400">/mês</span>
+                {MENSAL}
+                <span className="text-xl font-semibold text-slate-400">/mês</span>
               </p>
               <p className="mt-2 text-base text-slate-300">Cartão de crédito ou Pix.</p>
+              <div className="mt-6 rounded-2xl bg-white/10 p-4 ring-1 ring-amber-400/60">
+                <p className="flex flex-wrap items-center gap-2 text-base font-bold text-white">
+                  Ou pague por ano
+                  <span className="rounded-full bg-amber-400 px-2.5 py-0.5 text-sm text-slate-900">{DESCONTO_ANUAL_PERCENTUAL}% de desconto</span>
+                </p>
+                <p className="mt-2 text-2xl font-black">
+                  {ANUAL}
+                  <span className="text-base font-semibold text-slate-300">/ano</span>
+                </p>
+                <p className="mt-1 text-sm text-slate-300">
+                  Sai por {formatarDinheiro(ANUAL_POR_MES_CENTAVOS)} por mês. Economia de {formatarDinheiro(ECONOMIA_ANUAL_CENTAVOS)} no ano.
+                </p>
+              </div>
               <div className="my-8 h-px bg-slate-700" />
               <div className="flex-1">
                 <ListaCheck

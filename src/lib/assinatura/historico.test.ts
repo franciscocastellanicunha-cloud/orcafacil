@@ -47,4 +47,6 @@ test("histórico mais recente primeiro e formas do Asaas", () => {
 test("período pago do comprovante: do vencimento até a véspera do mês seguinte", () => {
   assert.equal(fimDoPeriodo("2026-12-20"), "2027-01-19");
   assert.equal(fimDoPeriodo("2027-01-31"), "2027-02-27");
+  assert.equal(fimDoPeriodo("2026-12-20", 12), "2027-12-19");
+  assert.equal(fimDoPeriodo("2028-02-29", 12), "2029-02-27");
 });

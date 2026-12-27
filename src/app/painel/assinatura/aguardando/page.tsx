@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { dataBR, hojeEmBrasilia } from "@/lib/agenda/datas";
 import { carregarMinhaAssinatura } from "@/lib/assinatura/minha";
+import { formatarDinheiro } from "@/lib/orcamento/calculos";
 import { createClient } from "@/lib/supabase/server";
 import { AtualizarSozinho } from "../atualizar-sozinho";
 
@@ -43,7 +44,9 @@ async function Conteudo() {
         <p className="text-slate-700">
           {pix
             ? "Abra a página de pagamento, copie o código Pix e pague no app do seu banco."
-            : "Abra a página de pagamento e digite os dados do cartão. As próximas mensalidades são cobradas sozinhas."}
+            : minha.periodo === "anual"
+              ? "Abra a página de pagamento e digite os dados do cartão. A renovação do ano que vem é cobrada sozinha."
+              : "Abra a página de pagamento e digite os dados do cartão. As próximas mensalidades são cobradas sozinhas."}
         </p>
 
         {minha.emAberto ? (
@@ -53,7 +56,7 @@ async function Conteudo() {
             rel="noopener noreferrer"
             className="flex min-h-14 w-full items-center justify-center rounded-xl bg-blue-700 text-lg font-semibold text-white hover:bg-blue-800"
           >
-            {pix ? "Pagar com Pix" : "Pagar com cartão"} — R$ 39,99 ↗
+            {pix ? "Pagar com Pix" : "Pagar com cartão"} — {formatarDinheiro(minha.emAberto.valorCentavos)} ↗
           </a>
         ) : (
           <p className="rounded-lg bg-slate-100 px-3 py-2.5 text-sm text-slate-700">

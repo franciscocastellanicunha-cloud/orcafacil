@@ -73,14 +73,15 @@ export async function criarAssinaturaAsaas(d: {
   valorCentavos: number;
   primeiroVencimento: string; // "AAAA-MM-DD"
   usuarioId: string;
+  periodo: "mensal" | "anual";
 }) {
   const r = await chamar<{ id: string }>("/subscriptions", "POST", {
     customer: d.clienteId,
     billingType: d.forma,
     value: d.valorCentavos / 100,
     nextDueDate: d.primeiroVencimento,
-    cycle: "MONTHLY",
-    description: "OrçaFácil ilimitado (assinatura mensal)",
+    cycle: d.periodo === "anual" ? "YEARLY" : "MONTHLY",
+    description: d.periodo === "anual" ? "OrçaFácil ilimitado (assinatura anual)" : "OrçaFácil ilimitado (assinatura mensal)",
     externalReference: d.usuarioId,
   });
   return r.id;

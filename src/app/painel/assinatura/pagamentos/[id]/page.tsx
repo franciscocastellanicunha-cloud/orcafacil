@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { BotaoImprimir } from "@/components/botao-imprimir";
 import { dataBR } from "@/lib/agenda/datas";
 import { fimDoPeriodo, rotuloFormaAsaas, temComprovante } from "@/lib/assinatura/historico";
-import { COLUNAS_COBRANCA, converterCobranca } from "@/lib/assinatura/historico-dados";
+import { COLUNAS_COBRANCA, COLUNAS_COBRANCA_ANUAL, converterCobranca } from "@/lib/assinatura/historico-dados";
 import { documentoDoFornecedor, TEXTO_FALTANDO } from "@/lib/legal/documento";
 import { buscarFornecedor } from "@/lib/legal/dados";
 import { dataHoraBR } from "@/lib/legal/datas";
@@ -43,8 +43,13 @@ async function Comprovante({ params }: Pick<PageProps<"/painel/assinatura/pagame
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
+  const buscarCobranca = async () => {
+    const comMeses = await supabase.from("assinatura_cobrancas").select(COLUNAS_COBRANCA_ANUAL).eq("asaas_id", id).eq("usuario_id", user.id).maybeSingle();
+    if (!comMeses.error) return comMeses;
+    return supabase.from("assinatura_cobrancas").select(COLUNAS_COBRANCA).eq("asaas_id", id).eq("usuario_id", user.id).maybeSingle();
+  };
   const [{ data, error }, assinatura, fornecedor] = await Promise.all([
-    supabase.from("assinatura_cobrancas").select(COLUNAS_COBRANCA).eq("asaas_id", id).eq("usuario_id", user.id).maybeSingle(),
+    buscarCobranca(),
     supabase.from("assinaturas").select("pagador_nome, pagador_documento").eq("usuario_id", user.id).maybeSingle(),
     buscarFornecedor(supabase),
   ]);
@@ -118,7 +123,8 @@ async function Comprovante({ params }: Pick<PageProps<"/painel/assinatura/pagame
           {c.confirmadoEm && <Linha rotulo="Confirmado pelo Asaas em">{dataBR(c.confirmadoEm)}</Linha>}
           <Linha rotulo="Forma de pagamento">{rotuloFormaAsaas(c.forma)}</Linha>
           <Linha rotulo="Serviço contratado">
-            Assinatura mensal OrçaFácil ilimitado, referente a {dataBR(c.vencimento)} até {dataBR(fimDoPeriodo(c.vencimento))}
+            Assinatura {c.meses === 12 ? "anual" : "mensal"} OrçaFácil ilimitado, referente a {dataBR(c.vencimento)} até{" "}
+            {dataBR(fimDoPeriodo(c.vencimento, c.meses ?? 1))}
           </Linha>
           <Linha rotulo="Pagador">
             {pagador?.pagador_nome ? (

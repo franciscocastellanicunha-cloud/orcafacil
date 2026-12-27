@@ -66,7 +66,8 @@ Não é permitido:
 
 ### Assinatura
 
-- Valor: **{{preco}} por mês**, com orçamentos ilimitados e sem a marca.
+- Valores: **{{preco}} por mês** (plano mensal) ou **{{preco_anual}} por ano** (plano anual, com {{desconto_anual}}% de desconto, o equivalente a {{preco_anual_mes}} por mês). Os dois têm orçamentos ilimitados e sem a marca.
+- O plano anual é cobrado de uma vez, no início de cada ano de assinatura.
 - Formas de pagamento: cartão de crédito ou Pix, processados pelo **Asaas**, instituição de pagamento parceira. Os dados do cartão são digitados diretamente na página do Asaas: o OrçaFácil não recebe nem guarda esses dados.
 - O acesso ilimitado é liberado somente depois que o Asaas confirma o pagamento.
 - Se o preço mudar, você será avisado com antecedência e o novo valor só valerá a partir da renovação seguinte ao aviso.
@@ -74,9 +75,10 @@ Não é permitido:
 
 ## 7. Renovação da assinatura
 
-- A assinatura é mensal e renova automaticamente até você cancelar.
-- No cartão de crédito, a mensalidade é cobrada no cartão informado, conforme as regras do Asaas.
-- No Pix, a cada mês é gerada uma nova cobrança, que aparece em "Minha assinatura" com o link para pagar.
+- A assinatura renova automaticamente até você cancelar: o plano mensal a cada mês e o plano anual a cada ano.
+- Você pode mudar do plano mensal para o anual quando quiser. O anual começa quando o mês já pago terminar.
+- No cartão de crédito, cada renovação é cobrada no cartão informado, conforme as regras do Asaas.
+- No Pix, a cada renovação (mês ou ano) é gerada uma nova cobrança, que aparece em "Minha assinatura" com o link para pagar.
 - Em caso de atraso, há tolerância de **{{tolerancia_dias}} dias** depois do vencimento. Passado esse prazo, a criação de novos orçamentos fica bloqueada até o pagamento. Nenhum dado é apagado por atraso.
 
 ## 8. Cancelamento
@@ -84,6 +86,7 @@ Não é permitido:
 - Você pode cancelar quando quiser, pelo próprio app, em "Minha assinatura > Cancelar assinatura". Não há multa nem tempo mínimo de permanência.
 - O cancelamento impede novas cobranças. O acesso ilimitado continua até o fim do período já pago; depois disso, a conta volta ao plano grátis.
 - **Direito de arrependimento:** em até 7 dias depois da primeira contratação da assinatura, você pode pedir o reembolso integral do valor pago (art. 49 do Código de Defesa do Consumidor).
+- **Plano anual:** se você cancelar depois dos 7 dias, pode pedir a devolução do valor dos meses não usados. Os meses já usados, contando o mês em andamento, são descontados pelo preço do plano mensal ({{preco}} por mês), sem o desconto. Com o reembolso, o acesso ilimitado termina no dia em que ele for feito.
 - Todos os detalhes estão na página "Regras de Cancelamento".
 
 ## 9. Disponibilidade e manutenção
@@ -257,7 +260,7 @@ Pelo próprio app, a qualquer momento: "Meu negócio > Minha assinatura > Cancel
 
 - **Nenhuma nova cobrança é feita.** A renovação automática é desligada no Asaas.
 - O acesso ilimitado continua até o **fim do período já pago**. Depois disso, a conta volta ao plano grátis.
-- Mensalidades ainda não pagas da assinatura são canceladas junto. Nenhuma multa é cobrada.
+- Cobranças ainda não pagas da assinatura são canceladas junto. Nenhuma multa é cobrada.
 - Você pode voltar a assinar quando quiser.
 
 ## Seus dados depois do cancelamento
@@ -267,7 +270,8 @@ Nada é apagado: orçamentos, clientes, agenda e financeiro continuam disponíve
 ## Reembolso
 
 - **Arrependimento (até 7 dias):** em até 7 dias depois da primeira contratação da assinatura, você pode pedir o reembolso integral (art. 49 do Código de Defesa do Consumidor). Peça pelo botão na tela de cancelamento ou pelo e-mail {{fornecedor_email}}.
-- **Depois de 7 dias:** o mês em andamento não é devolvido de forma proporcional, e o acesso continua até o fim do período pago.
+- **Depois de 7 dias, no plano mensal:** o mês em andamento não é devolvido de forma proporcional, e o acesso continua até o fim do período pago.
+- **Depois de 7 dias, no plano anual:** você pode pedir a devolução dos meses não usados. Os meses já usados, contando o mês em andamento, são descontados pelo preço do plano mensal ({{preco}} por mês), sem o desconto. Exemplo: cancelando no 3º mês, você recebe {{preco_anual}} menos 3 × {{preco}}. Com o reembolso, o acesso ilimitado termina no dia em que ele for feito. Se não pedir o reembolso, o acesso continua até o fim do ano pago.
 - **Cobrança indevida** (por exemplo, em duplicidade ou depois do cancelamento): devolvemos o valor integral.
 - O reembolso é feito pelo Asaas: no cartão, aparece como estorno na fatura, conforme o prazo da operadora; no Pix, o valor volta para a conta de onde saiu.
 

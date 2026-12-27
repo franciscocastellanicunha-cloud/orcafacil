@@ -1,7 +1,14 @@
 // Leitura dos documentos legais e dos dados do fornecedor no banco.
 // Documentos e fornecedor são públicos (qualquer pessoa lê); só o administrador muda.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { GRATIS_LIMITE, PRECO_CENTAVOS, TOLERANCIA_DIAS } from "../assinatura/plano.ts";
+import {
+  ANUAL_POR_MES_CENTAVOS,
+  DESCONTO_ANUAL_PERCENTUAL,
+  GRATIS_LIMITE,
+  PRECO_ANUAL_CENTAVOS,
+  PRECO_CENTAVOS,
+  TOLERANCIA_DIAS,
+} from "../assinatura/plano.ts";
 import { formatarDinheiro } from "../orcamento/calculos.ts";
 import { FORNECEDOR_VAZIO, camposDoDocumento, type Fornecedor, type TipoDocumentoLegal } from "./documento.ts";
 
@@ -51,7 +58,14 @@ export async function buscarFornecedor(supabase: SupabaseClient): Promise<Fornec
 }
 
 export const camposComPlano = (f: Fornecedor) =>
-  camposDoDocumento(f, { preco: formatarDinheiro(PRECO_CENTAVOS), limiteGratis: GRATIS_LIMITE, toleranciaDias: TOLERANCIA_DIAS });
+  camposDoDocumento(f, {
+    preco: formatarDinheiro(PRECO_CENTAVOS),
+    limiteGratis: GRATIS_LIMITE,
+    toleranciaDias: TOLERANCIA_DIAS,
+    precoAnual: formatarDinheiro(PRECO_ANUAL_CENTAVOS),
+    precoAnualMes: formatarDinheiro(ANUAL_POR_MES_CENTAVOS),
+    descontoAnual: DESCONTO_ANUAL_PERCENTUAL,
+  });
 
 const COLUNAS = "id, tipo, versao, titulo, conteudo, resumo_mudancas, exige_novo_aceite, publicado_em";
 

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { ErroAsaas, removerAssinaturaAsaas } from "@/lib/assinatura/asaas";
 import { documentoValido, emailValido, limparDocumento } from "@/lib/formatos";
 import { FORNECEDOR_VAZIO, camposDesconhecidos, camposDoDocumento, ehTipoDocumento, type Fornecedor, type TipoDocumentoLegal } from "@/lib/legal/documento";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -108,6 +109,39 @@ export async function responderPedido(id: string, situacao: "concluida" | "recus
   }
   revalidatePath("/admin", "layout");
   return { ok: true, mensagem: "Resposta registrada. O usuário vê no app." };
+}
+
+// Reembolso do plano anual feito no Asaas: encerra hoje o acesso ilimitado de quem pediu
+// (e desliga a renovação no Asaas, se ainda estiver ligada). Fica no registro administrativo.
+export async function encerrarAcessoDoPedido(id: string): Promise<Resultado> {
+  const ctx = await adminOuNulo();
+  if (!ctx) return SEM_PERMISSAO;
+  if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) return { ok: false, mensagem: "Pedido inválido." };
+
+  const { data: pedido } = await ctx.supabase.from("solicitacoes").select("usuario_id, tipo, situacao").eq("id", id).maybeSingle();
+  if (!pedido || pedido.tipo !== "reembolso" || pedido.situacao !== "aberta" || !pedido.usuario_id) {
+    return { ok: false, mensagem: "Este pedido não é um reembolso em aberto." };
+  }
+  const usuarioId = pedido.usuario_id as string;
+
+  const { data: ass } = await ctx.supabase.from("assinaturas").select("asaas_assinatura_id, cancelada_em").eq("usuario_id", usuarioId).maybeSingle();
+  if (ass?.asaas_assinatura_id && !ass.cancelada_em) {
+    try {
+      await removerAssinaturaAsaas(ass.asaas_assinatura_id);
+    } catch (e) {
+      if (!(e instanceof ErroAsaas && e.status === 404)) {
+        return { ok: false, mensagem: "Não consegui desligar a renovação no Asaas. Nada foi alterado. Tente de novo." };
+      }
+    }
+  }
+
+  const { data: ate, error } = await ctx.supabase.rpc("encerrar_acesso_reembolso", { p_usuario: usuarioId, p_detalhe: `Pedido ${id}` });
+  if (error) {
+    console.error("Erro ao encerrar acesso:", error.message);
+    return { ok: false, mensagem: error.message.includes("sem_assinatura") ? "Este usuário não tem assinatura." : "Não foi possível encerrar (rodou o 011_plano_anual.sql?)." };
+  }
+  revalidatePath("/admin", "layout");
+  return { ok: true, mensagem: `Acesso ilimitado encerrado em ${String(ate).split("-").reverse().join("/")}. Agora conclua o pedido.` };
 }
 
 // Excluir a conta de quem pediu (LGPD). Definitivo: apaga login, perfil, orçamentos, agenda,

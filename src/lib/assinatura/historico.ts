@@ -43,6 +43,7 @@ export type CobrancaHistorico = {
   estornadoEm: string | null; // data e hora (ISO)
   link: string | null; // página do Asaas para pagar
   comprovanteAsaas: string | null; // recibo emitido pelo próprio Asaas
+  meses?: number; // quantos meses a cobrança paga: 1 (mensal) ou 12 (anual). Sem o 011, sempre 1.
 };
 
 // Comprovante só para o que o Asaas CONFIRMOU (pago, ou pago e depois estornado).
@@ -91,10 +92,10 @@ export function primeiraConfirmacao(lista: Pick<CobrancaHistorico, "confirmadoEm
   return datas[0] ?? null;
 }
 
-// Último dia do período pago: vencimento + 1 mês - 1 dia (ex.: 20/12 a 19/01).
-export function fimDoPeriodo(vencimento: string) {
+// Último dia do período pago: vencimento + N meses - 1 dia (ex.: mensal 20/12 a 19/01; anual 20/12 a 19/12).
+export function fimDoPeriodo(vencimento: string, meses = 1) {
   const [a, m, d] = vencimento.split("-").map(Number);
-  const fim = new Date(Date.UTC(a, m, d)); // mês seguinte (meses começam em 0)
+  const fim = new Date(Date.UTC(a, m - 1 + meses, d)); // meses começam em 0
   if (fim.getUTCDate() !== d) fim.setUTCDate(0); // 31/01 -> 28/02
   fim.setUTCDate(fim.getUTCDate() - 1);
   return fim.toISOString().slice(0, 10);

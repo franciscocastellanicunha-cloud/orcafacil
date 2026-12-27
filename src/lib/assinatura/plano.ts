@@ -7,6 +7,43 @@ export const GRATIS_LIMITE = 5;
 export const PRECO_CENTAVOS = 3999; // R$ 39,99 por mês (o valor cobrado é sempre este, definido no servidor)
 export const TOLERANCIA_DIAS = 3; // dias de atraso antes de bloquear a criação
 
+// Plano anual: 10% de desconto sobre 12 mensalidades, cobrado de uma vez por ano.
+// 12 × R$ 39,99 = R$ 479,88; menos 10% = R$ 431,89 (R$ 35,99 por mês). O valor cobrado é sempre este, definido no servidor.
+export const PRECO_ANUAL_CENTAVOS = 43189;
+export const DESCONTO_ANUAL_PERCENTUAL = 10;
+
+export type Periodo = "mensal" | "anual";
+export const ehPeriodo = (v: unknown): v is Periodo => v === "mensal" || v === "anual";
+
+export const PERIODOS: Record<Periodo, { rotulo: string; centavos: number; meses: number; por: string }> = {
+  mensal: { rotulo: "Mensal", centavos: PRECO_CENTAVOS, meses: 1, por: "por mês" },
+  anual: { rotulo: "Anual", centavos: PRECO_ANUAL_CENTAVOS, meses: 12, por: "por ano" },
+};
+
+// Quanto o anual sai por mês (R$ 35,99) e quanto economiza no ano (R$ 47,99).
+export const ANUAL_POR_MES_CENTAVOS = Math.round(PRECO_ANUAL_CENTAVOS / 12);
+export const ECONOMIA_ANUAL_CENTAVOS = PRECO_CENTAVOS * 12 - PRECO_ANUAL_CENTAVOS;
+
+// Meses usados do plano anual: os meses completos desde o início do período + o mês em andamento.
+// Ex.: começou em 20/01; em 20/01 = 1º mês; em 20/02 = 2º mês; em 19/03 = 2º; em 20/03 = 3º.
+export function mesesUsados(inicio: string, hoje: string) {
+  if (hoje < inicio) return 0;
+  const [ai, mi, di] = inicio.split("-").map(Number);
+  const [ah, mh, dh] = hoje.split("-").map(Number);
+  let completos = (ah - ai) * 12 + (mh - mi);
+  if (dh < di) completos -= 1;
+  return Math.min(12, Math.max(0, completos) + 1);
+}
+
+// Reembolso do anual depois dos 7 dias de arrependimento: devolve o valor pago menos
+// os meses usados cobrados pelo preço cheio do mensal (perde o desconto). Nunca negativo.
+// Ex.: cancelou no 3º mês → 431,89 − 3 × 39,99 = 311,92.
+export function reembolsoAnual(valorPagoCentavos: number, inicio: string, hoje: string) {
+  const meses = mesesUsados(inicio, hoje);
+  const descontar = meses * PRECO_CENTAVOS;
+  return { meses, descontarCentavos: descontar, devolverCentavos: Math.max(0, valorPagoCentavos - descontar) };
+}
+
 export type LinhaAssinatura = {
   gratis_usados: number;
   forma: "cartao" | "pix" | null;
