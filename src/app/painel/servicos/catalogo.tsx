@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Aviso } from "@/components/ui";
-import { dinheiroCurto } from "@/components/botoes-faixa";
+import { BotaoDicaFaixas, PainelDicaFaixas, dinheiroCurto } from "@/components/botoes-faixa";
 import { agruparPorCategoria, type ServicoCatalogo } from "@/lib/catalogo/dados";
 import { CATEGORIAS, FAIXAS, mostrarBotoesFaixa, type Faixa } from "@/lib/catalogo/faixas";
 import { dinheiroParaCampo, lerDinheiro } from "@/lib/orcamento/calculos";
@@ -147,17 +147,7 @@ function CartaoServico({ servico: s, onAviso }: { servico: ServicoCatalogo; onAv
             {s.proprio && <span className="ml-2 rounded-full bg-blue-100 px-2 py-0.5 font-medium text-blue-800">Serviço próprio</span>}
           </p>
         </div>
-        {temDica && !editando && (
-          <button
-            type="button"
-            onClick={() => setDica((v) => !v)}
-            aria-expanded={dica}
-            aria-label="Quando usar cada faixa"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-lg text-slate-500 hover:bg-slate-100 hover:text-slate-600"
-          >
-            ⓘ
-          </button>
-        )}
+        {temDica && !editando && <BotaoDicaFaixas aberta={dica} onClick={() => setDica((v) => !v)} curto />}
       </div>
 
       {editando ? (
@@ -223,14 +213,9 @@ function CartaoServico({ servico: s, onAviso }: { servico: ServicoCatalogo; onAv
           )}
 
           {dica && (
-            <dl className="mt-2 space-y-1 rounded-lg bg-slate-50 p-2.5 text-xs text-slate-600">
-              {FAIXAS.filter((f) => s.quando[f.valor]?.trim()).map((f) => (
-                <div key={f.valor}>
-                  <dt className="inline font-semibold text-slate-800">{f.rotulo}: </dt>
-                  <dd className="inline">{s.quando[f.valor]}</dd>
-                </div>
-              ))}
-            </dl>
+            <div className="mt-3">
+              <PainelDicaFaixas quando={s.quando} />
+            </div>
           )}
 
           <div className="mt-2 flex flex-wrap justify-end gap-1">

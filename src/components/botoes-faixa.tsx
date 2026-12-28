@@ -9,7 +9,54 @@ export function dinheiroCurto(centavos: number) {
   return formatarDinheiro(centavos).replace(/,00$/, "");
 }
 
-// Botões Simples · Médio · Complexo, com o preço de cada faixa e a dica ⓘ.
+// Cor e ícone de cada faixa na dica "Quando usar cada preço".
+const ESTILO_DICA: Record<Faixa, { icone: string; selo: string; fundo: string }> = {
+  simples: { icone: "🟢", selo: "bg-green-100 text-green-800", fundo: "bg-green-50/60 ring-green-200" },
+  medio: { icone: "🔵", selo: "bg-blue-100 text-blue-800", fundo: "bg-blue-50/60 ring-blue-200" },
+  complexo: { icone: "🟠", selo: "bg-orange-100 text-orange-800", fundo: "bg-orange-50/60 ring-orange-200" },
+};
+
+// Botão que abre a dica de quando usar cada faixa (Serviços e Orçamentos usam o mesmo).
+export function BotaoDicaFaixas({ aberta, onClick, curto = false }: { aberta: boolean; onClick: () => void; curto?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-expanded={aberta}
+      className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold ring-1 transition ${
+        aberta ? "bg-amber-100 text-amber-950 ring-amber-300" : "bg-amber-50 text-amber-900 ring-amber-200 hover:bg-amber-100"
+      }`}
+    >
+      <span aria-hidden>💡</span>
+      {curto ? "Quando usar" : "Quando usar cada preço"}
+      <span aria-hidden className={`text-xs transition-transform ${aberta ? "rotate-180" : ""}`}>
+        ▼
+      </span>
+    </button>
+  );
+}
+
+// Quadro com a explicação de cada faixa, uma cor para cada.
+export function PainelDicaFaixas({ quando }: { quando: Record<Faixa, string> }) {
+  return (
+    <ul className="space-y-2 rounded-xl bg-amber-50/50 p-2.5 ring-1 ring-amber-100">
+      {FAIXAS.filter((f) => quando[f.valor]?.trim()).map((f) => {
+        const e = ESTILO_DICA[f.valor];
+        return (
+          <li key={f.valor} className={`rounded-lg bg-white p-2.5 ring-1 ${e.fundo}`}>
+            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ${e.selo}`}>
+              <span aria-hidden className="text-[10px]">{e.icone}</span>
+              {f.rotulo}
+            </span>
+            <p className="mt-1.5 text-sm leading-relaxed text-slate-700">{quando[f.valor]}</p>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+// Botões Simples · Médio · Complexo, com o preço de cada faixa e a dica "Quando usar cada preço".
 // Só para o eletricista: nunca usar na tela do cliente.
 export function BotoesFaixa({
   precos,
@@ -27,7 +74,7 @@ export function BotoesFaixa({
   const temDica = FAIXAS.some((f) => quando[f.valor]?.trim());
 
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <div className="flex items-stretch gap-1.5">
         <div role="radiogroup" aria-label="Faixa de preço" className="grid flex-1 grid-cols-3 gap-1.5">
           {FAIXAS.map(({ valor, rotulo }) => {
@@ -54,30 +101,9 @@ export function BotoesFaixa({
             );
           })}
         </div>
-        {temDica && (
-          <button
-            type="button"
-            onClick={() => setDicaAberta((v) => !v)}
-            aria-expanded={dicaAberta}
-            aria-label="Quando usar cada faixa"
-            className={`flex min-h-11 w-9 shrink-0 items-center justify-center rounded-lg text-lg transition ${
-              dicaAberta ? "bg-slate-200 text-slate-800" : "text-slate-500 hover:bg-slate-100 hover:text-slate-600"
-            }`}
-          >
-            ⓘ
-          </button>
-        )}
       </div>
-      {dicaAberta && (
-        <dl className="space-y-1 rounded-lg bg-slate-50 p-2.5 text-xs text-slate-600">
-          {FAIXAS.filter((f) => quando[f.valor]?.trim()).map((f) => (
-            <div key={f.valor}>
-              <dt className="inline font-semibold text-slate-800">{f.rotulo}: </dt>
-              <dd className="inline">{quando[f.valor]}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
+      {temDica && <BotaoDicaFaixas aberta={dicaAberta} onClick={() => setDicaAberta((v) => !v)} />}
+      {dicaAberta && <PainelDicaFaixas quando={quando} />}
     </div>
   );
 }
