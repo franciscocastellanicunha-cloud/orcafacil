@@ -61,7 +61,7 @@ const PERGUNTAS = [
   },
   {
     p: "Meus dados ficam seguros?",
-    r: "Cada conta só enxerga os próprios orçamentos, clientes e valores. O pagamento é feito na página do Asaas: o OrçaFácil não vê nem guarda os dados do seu cartão. E você pode pedir a exclusão dos seus dados pelo app quando quiser.",
+    r: "Cada conta só enxerga os próprios orçamentos, clientes e valores. O pagamento é por Pix, gerado pelo Asaas: o OrçaFácil não vê nem guarda seus dados bancários. E você pode pedir a exclusão dos seus dados pelo app quando quiser.",
   },
 ];
 
@@ -460,7 +460,7 @@ export default function SiteDeVendas() {
                 {MENSAL}
                 <span className="text-xl font-semibold text-slate-400">/mês</span>
               </p>
-              <p className="mt-2 text-base text-slate-300">Cartão de crédito ou Pix.</p>
+              <p className="mt-2 text-base text-slate-300">Pagamento por Pix.</p>
               <div className="mt-6 rounded-2xl bg-white/10 p-4 ring-1 ring-amber-400/60">
                 <p className="flex flex-wrap items-center gap-2 text-base font-bold text-white">
                   Ou pague por ano

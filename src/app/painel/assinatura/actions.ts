@@ -12,7 +12,7 @@ import {
 } from "@/lib/assinatura/asaas";
 import { esconderDocumento } from "@/lib/assinatura/historico";
 import { conferirPagador, type DadosPagador, type ErrosPagador } from "@/lib/assinatura/pagador";
-import { PERIODOS, ehPeriodo, situacaoDoPlano, type LinhaAssinatura, type Periodo } from "@/lib/assinatura/plano";
+import { ACEITA_CARTAO, PERIODOS, ehPeriodo, situacaoDoPlano, type LinhaAssinatura, type Periodo } from "@/lib/assinatura/plano";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -51,6 +51,8 @@ async function periodoAtual(usuarioId: string): Promise<{ periodo: Periodo; tem0
 // O acesso NÃO é liberado aqui: só quando o aviso de pagamento do Asaas chegar (webhook).
 export async function assinar(d: DadosPagador & { forma: "cartao" | "pix"; periodo: Periodo }): Promise<ResultadoAssinar> {
   if (d.forma !== "cartao" && d.forma !== "pix") return { ok: false, mensagem: "Escolha cartão ou Pix." };
+  // Enquanto o cartão estiver desligado (ACEITA_CARTAO em plano.ts), o servidor recusa mesmo que alguém force pelo navegador.
+  if (d.forma === "cartao" && !ACEITA_CARTAO) return { ok: false, mensagem: "No momento, a assinatura é paga só por Pix." };
   if (!ehPeriodo(d.periodo)) return { ok: false, mensagem: "Escolha o plano mensal ou anual." };
   const { erros, documentoLimpo } = conferirPagador(d);
   if (Object.keys(erros).length) return { ok: false, mensagem: "Confira os campos destacados.", erros };

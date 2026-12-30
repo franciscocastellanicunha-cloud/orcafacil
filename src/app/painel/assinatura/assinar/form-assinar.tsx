@@ -4,13 +4,14 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { inputBase } from "@/components/controles";
 import { conferirPagador, mascararPagador, type ErrosPagador } from "@/lib/assinatura/pagador";
-import { ANUAL_POR_MES_CENTAVOS, DESCONTO_ANUAL_PERCENTUAL, ECONOMIA_ANUAL_CENTAVOS, PERIODOS, type Periodo } from "@/lib/assinatura/plano";
+import { ACEITA_CARTAO, ANUAL_POR_MES_CENTAVOS, DESCONTO_ANUAL_PERCENTUAL, ECONOMIA_ANUAL_CENTAVOS, PERIODOS, type Periodo } from "@/lib/assinatura/plano";
 import { formatarDinheiro } from "@/lib/orcamento/calculos";
 import { assinar } from "../actions";
 
 type Forma = "cartao" | "pix";
 
-const FORMAS: Record<Periodo, { valor: Forma; icone: string; titulo: string; texto: string }[]> = {
+// Sem cartão (ACEITA_CARTAO = false), só aparece o Pix.
+const TODAS_FORMAS: Record<Periodo, { valor: Forma; icone: string; titulo: string; texto: string }[]> = {
   mensal: [
     { valor: "cartao", icone: "💳", titulo: "Cartão de crédito", texto: "Renova sozinho todo mês" },
     { valor: "pix", icone: "⚡", titulo: "Pix", texto: "Uma cobrança nova todo mês, com link no app" },
@@ -19,6 +20,11 @@ const FORMAS: Record<Periodo, { valor: Forma; icone: string; titulo: string; tex
     { valor: "cartao", icone: "💳", titulo: "Cartão de crédito", texto: "Cobrado de uma vez, renova a cada ano" },
     { valor: "pix", icone: "⚡", titulo: "Pix", texto: "Um Pix por ano, com link no app" },
   ],
+};
+
+const FORMAS: Record<Periodo, { valor: Forma; icone: string; titulo: string; texto: string }[]> = {
+  mensal: TODAS_FORMAS.mensal.filter((f) => ACEITA_CARTAO || f.valor === "pix"),
+  anual: TODAS_FORMAS.anual.filter((f) => ACEITA_CARTAO || f.valor === "pix"),
 };
 
 const OPCOES_PERIODO: { valor: Periodo; titulo: string; preco: string; detalhe: string; selo?: string }[] = [
@@ -47,7 +53,7 @@ export function FormAssinar({
 }) {
   const router = useRouter();
   const [periodo, setPeriodo] = useState<Periodo>(periodoInicial);
-  const [forma, setForma] = useState<Forma>("cartao");
+  const [forma, setForma] = useState<Forma>(ACEITA_CARTAO ? "cartao" : "pix");
   const [nome, setNome] = useState(inicial.nome);
   const [email, setEmail] = useState(inicial.email);
   const [documento, setDocumento] = useState(inicial.documento ? mascararPagador(inicial.documento) : "");
@@ -210,7 +216,7 @@ export function FormAssinar({
           . Até 7 dias depois da primeira assinatura, você pode pedir o reembolso integral.
         </p>
         <p className="text-center text-xs text-slate-600">
-          🔒 O pagamento é feito na página segura do Asaas. O OrçaFácil não vê nem guarda dados do seu cartão.
+          🔒 O pagamento é feito na página segura do Asaas. O OrçaFácil não vê nem guarda {ACEITA_CARTAO ? "dados do seu cartão" : "seus dados bancários"}.
         </p>
       </div>
     </form>

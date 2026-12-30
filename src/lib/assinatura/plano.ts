@@ -12,6 +12,12 @@ export const TOLERANCIA_DIAS = 3; // dias de atraso antes de bloquear a criaçã
 export const PRECO_ANUAL_CENTAVOS = 43189;
 export const DESCONTO_ANUAL_PERCENTUAL = 10;
 
+// CHAVE DO CARTÃO DE CRÉDITO. Por enquanto a assinatura é só por Pix.
+// Para voltar a aceitar cartão (depois de abrir a PJ): troque para true.
+// Lembre também de atualizar o site (página inicial) e publicar novas versões dos Termos,
+// da Privacidade e do Cancelamento falando do cartão.
+export const ACEITA_CARTAO = false;
+
 export type Periodo = "mensal" | "anual";
 export const ehPeriodo = (v: unknown): v is Periodo => v === "mensal" || v === "anual";
 

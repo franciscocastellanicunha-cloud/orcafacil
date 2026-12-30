@@ -68,7 +68,7 @@ Não é permitido:
 
 - Valores: **{{preco}} por mês** (plano mensal) ou **{{preco_anual}} por ano** (plano anual, com {{desconto_anual}}% de desconto, o equivalente a {{preco_anual_mes}} por mês). Os dois têm orçamentos ilimitados e sem a marca.
 - O plano anual é cobrado de uma vez, no início de cada ano de assinatura.
-- Formas de pagamento: cartão de crédito ou Pix, processados pelo **Asaas**, instituição de pagamento parceira. Os dados do cartão são digitados diretamente na página do Asaas: o OrçaFácil não recebe nem guarda esses dados.
+- Forma de pagamento: **Pix**, gerado pelo **Asaas**, instituição de pagamento parceira. O OrçaFácil não recebe nem guarda dados da sua conta bancária.
 - O acesso ilimitado é liberado somente depois que o Asaas confirma o pagamento.
 - Se o preço mudar, você será avisado com antecedência e o novo valor só valerá a partir da renovação seguinte ao aviso.
 - Os comprovantes ficam em "Minha assinatura > Histórico de pagamentos". O comprovante de pagamento **não é nota fiscal**.
@@ -77,7 +77,6 @@ Não é permitido:
 
 - A assinatura renova automaticamente até você cancelar: o plano mensal a cada mês e o plano anual a cada ano.
 - Você pode mudar do plano mensal para o anual quando quiser. O anual começa quando o mês já pago terminar.
-- No cartão de crédito, cada renovação é cobrada no cartão informado, conforme as regras do Asaas.
 - No Pix, a cada renovação (mês ou ano) é gerada uma nova cobrança, que aparece em "Minha assinatura" com o link para pagar.
 - Em caso de atraso, há tolerância de **{{tolerancia_dias}} dias** depois do vencimento. Passado esse prazo, a criação de novos orçamentos fica bloqueada até o pagamento. Nenhum dado é apagado por atraso.
 
@@ -177,7 +176,7 @@ Marcar "Li e estou ciente da Política de Privacidade" no cadastro **não é uma
 
 - Ao assinar, você informa nome, e-mail e CPF ou CNPJ do pagador. Esses dados são enviados ao **Asaas**, porque são exigidos para emitir a cobrança. No OrçaFácil ficam guardados apenas o nome e o CPF/CNPJ **com parte escondida**, para aparecer no comprovante.
 - Também guardamos a forma de pagamento, valores, vencimentos, datas de pagamento e confirmação, situação (paga, pendente, estornada) e os códigos das transações no Asaas. Base legal: execução do contrato e cumprimento de obrigações legais.
-- **Dados do cartão de crédito nunca passam pelo OrçaFácil:** são digitados diretamente na página do Asaas.
+- **Dados bancários não passam pelo OrçaFácil:** o Pix é pago no app do seu banco, pela cobrança gerada pelo Asaas.
 
 ### Aceites e pedidos
 
@@ -273,7 +272,7 @@ Nada é apagado: orçamentos, clientes, agenda e financeiro continuam disponíve
 - **Depois de 7 dias, no plano mensal:** o mês em andamento não é devolvido de forma proporcional, e o acesso continua até o fim do período pago.
 - **Depois de 7 dias, no plano anual:** você pode pedir a devolução dos meses não usados. Os meses já usados, contando o mês em andamento, são descontados pelo preço do plano mensal ({{preco}} por mês), sem o desconto. Exemplo: cancelando no 3º mês, você recebe {{preco_anual}} menos 3 × {{preco}}. Com o reembolso, o acesso ilimitado termina no dia em que ele for feito. Se não pedir o reembolso, o acesso continua até o fim do ano pago.
 - **Cobrança indevida** (por exemplo, em duplicidade ou depois do cancelamento): devolvemos o valor integral.
-- O reembolso é feito pelo Asaas: no cartão, aparece como estorno na fatura, conforme o prazo da operadora; no Pix, o valor volta para a conta de onde saiu.
+- O reembolso é feito pelo Asaas, por Pix: o valor volta para a conta de onde saiu.
 
 ## Registro do pedido
 
