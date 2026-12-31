@@ -8,7 +8,7 @@ import { formatarData } from "@/lib/orcamento/dados";
 import { createClient } from "@/lib/supabase/server";
 import { AvisoSemSql } from "../../componentes";
 
-export const metadata = { title: "Lucro da obra | OrçaFácil" };
+export const metadata = { title: "Lucro da obra | OrçaSempre" };
 
 export default function ObraPage({ params }: PageProps<"/painel/financeiro/obras/[id]">) {
   return (

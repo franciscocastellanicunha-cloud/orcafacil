@@ -1,5 +1,5 @@
 -- =====================================================================
--- OrçaFácil — Plano grátis (5 orçamentos) + assinatura mensal (Asaas)
+-- OrçaSempre — Plano grátis (5 orçamentos) + assinatura mensal (Asaas)
 -- Como usar: Supabase > SQL Editor > New query > cole tudo > Run.
 -- Pode rodar mais de uma vez. Para desfazer: 009_assinatura_desfazer.sql
 -- Precisa do 003 ao 008 já rodados.
@@ -70,7 +70,7 @@ create table if not exists public.asaas_eventos (
 
 alter table public.asaas_eventos enable row level security;
 
--- 4) Marca "Feito com OrçaFácil": cada orçamento guarda se nasceu no plano grátis.
+-- 4) Marca "Feito com OrçaSempre": cada orçamento guarda se nasceu no plano grátis.
 --    Os que já existem ficam sem marca (false).
 alter table public.orcamentos
   add column if not exists criado_no_gratis boolean not null default false;

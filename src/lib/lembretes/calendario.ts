@@ -1,6 +1,6 @@
 // Arquivo de calendário (.ics): o compromisso vai para o calendário do celular
 // (Google Agenda, calendário do iPhone) com o alarme no horário do lembrete.
-// Assim o próprio celular avisa, mesmo com o OrçaFácil fechado.
+// Assim o próprio celular avisa, mesmo com o OrçaSempre fechado.
 import { instante } from "../agenda/datas.ts";
 import { lembrete as infoLembrete } from "../agenda/tipos.ts";
 
@@ -40,7 +40,7 @@ export function arquivoCalendario(c: {
   const linhas = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//OrcaFacil//Agenda//PT-BR",
+    "PRODID:-//OrcaSempre//Agenda//PT-BR",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",

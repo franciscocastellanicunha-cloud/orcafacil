@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export const metadata = { title: "Pagamento confirmado | OrçaFácil" };
+export const metadata = { title: "Pagamento confirmado | OrçaSempre" };
 
 // Só chega aqui quando o aviso do Asaas já liberou o acesso (a tela "aguardando" confere antes).
 export default function ConfirmadoPage() {

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { PaginaDocumento } from "../pagina-documento";
 
-export const metadata = { title: "Termos de Uso | OrçaFácil" };
+export const metadata = { title: "Termos de Uso | OrçaSempre" };
 
 export default function Pagina({ searchParams }: PageProps<"/termos">) {
   return (

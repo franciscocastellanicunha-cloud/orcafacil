@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { PaginaDocumento } from "../pagina-documento";
 
-export const metadata = { title: "Regras de Cancelamento | OrçaFácil" };
+export const metadata = { title: "Regras de Cancelamento | OrçaSempre" };
 
 export default function Pagina({ searchParams }: PageProps<"/cancelamento">) {
   return (

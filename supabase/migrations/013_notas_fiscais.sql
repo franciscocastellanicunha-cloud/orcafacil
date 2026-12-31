@@ -1,5 +1,5 @@
 -- =====================================================================
--- OrçaFácil — Notas fiscais nas despesas (compras de material)
+-- OrçaSempre — Notas fiscais nas despesas (compras de material)
 -- Como usar: Supabase > SQL Editor > New query > cole tudo > Run.
 -- Precisa do 008_financeiro.sql e do 006_materiais.sql já rodados. Pode rodar mais de uma vez.
 --
@@ -109,7 +109,7 @@ cross join lateral (select replace(d.conteudo,
 ### Notas fiscais e compras de material (opcionais)
 
 - Fotos ou arquivos de notas fiscais que você anexa às despesas, o nome da loja e os itens que você anota (material, quantidade e preço): para você guardar o comprovante, ver quanto gastou em cada obra e atualizar os seus preços de material. Base legal: execução do contrato.
-- A nota pode conter dados pessoais (por exemplo, um CPF). O arquivo fica numa pasta privada que só você acessa, e o OrçaFácil não lê nem copia os dados dele.
+- A nota pode conter dados pessoais (por exemplo, um CPF). O arquivo fica numa pasta privada que só você acessa, e o OrçaSempre não lê nem copia os dados dele.
 - Se no futuro quisermos usar preços de materiais de forma agregada e anônima (por exemplo, para comparar preços entre lojas), esta política será atualizada antes e você será avisado.$t$) as conteudo) novo
 where d.tipo = $t$privacidade$t$
   and d.versao = (select max(versao) from public.documentos_legais where tipo = $t$privacidade$t$)

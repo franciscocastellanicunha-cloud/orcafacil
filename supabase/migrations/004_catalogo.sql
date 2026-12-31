@@ -1,5 +1,5 @@
 -- =====================================================================
--- OrçaFácil — Catálogo de serviços com 3 faixas de preço (Simples / Médio / Complexo)
+-- OrçaSempre — Catálogo de serviços com 3 faixas de preço (Simples / Médio / Complexo)
 -- Como usar: Supabase > SQL Editor > New query > cole tudo > Run.
 -- Depois rode o 004_catalogo_seed.sql (os 27 serviços de referência).
 -- Pode rodar mais de uma vez. Para desfazer: 004_catalogo_desfazer.sql

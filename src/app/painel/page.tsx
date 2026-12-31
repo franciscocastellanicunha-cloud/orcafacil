@@ -12,7 +12,7 @@ import { CartaoHoje } from "./cartao-hoje";
 import { AlertaCobrancas } from "./financeiro/alerta-cobrancas";
 import { SeloStatus } from "./orcamentos/selo-status";
 
-export const metadata = { title: "Painel | OrçaFácil" };
+export const metadata = { title: "Painel | OrçaSempre" };
 
 // Atalhos do Início. O primeiro (o mais usado) fica em azul.
 const ATALHOS = [

@@ -1,4 +1,4 @@
-// Telas do app desenhadas com as mesmas cores e peças do OrçaFácil.
+// Telas do app desenhadas com as mesmas cores e peças do OrçaSempre.
 // Todos os nomes, telefones e valores são INVENTADOS (exemplo). Nada vem do banco.
 
 function Celular({ children, rotulo }: { children: React.ReactNode; rotulo: string }) {
@@ -13,7 +13,7 @@ function Celular({ children, rotulo }: { children: React.ReactNode; rotulo: stri
           <span className="flex items-center gap-1.5">
             <span className="flex h-6 w-6 items-center justify-center rounded-md bg-amber-400 text-xs">⚡</span>
             <span className="text-sm font-bold text-slate-900">
-              Orça<span className="text-blue-700">Fácil</span>
+              Orça<span className="text-blue-700">Sempre</span>
             </span>
           </span>
           <span className="h-1.5 w-10 rounded-full bg-slate-200" />

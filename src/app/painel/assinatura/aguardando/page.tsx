@@ -7,7 +7,7 @@ import { formatarDinheiro } from "@/lib/orcamento/calculos";
 import { createClient } from "@/lib/supabase/server";
 import { AtualizarSozinho } from "../atualizar-sozinho";
 
-export const metadata = { title: "Aguardando pagamento | OrçaFácil" };
+export const metadata = { title: "Aguardando pagamento | OrçaSempre" };
 
 // Depois de assinar: mostra o botão para pagar na página do Asaas e espera o aviso de pagamento.
 // Quando o aviso (webhook) libera o acesso, a tela vai sozinha para "Pagamento confirmado".

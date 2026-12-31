@@ -11,7 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { BotaoLigar } from "./botao-ligar";
 import { BotoesStatus } from "./botoes-status";
 
-export const metadata = { title: "Compromisso | OrçaFácil" };
+export const metadata = { title: "Compromisso | OrçaSempre" };
 
 export default function CompromissoPage({ params }: PageProps<"/painel/agenda/[id]">) {
   return (

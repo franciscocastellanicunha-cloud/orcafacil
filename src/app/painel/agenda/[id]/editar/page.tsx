@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { FormCompromisso } from "../../form-compromisso";
 import { opcoesDeOrcamento } from "../../opcoes-orcamento";
 
-export const metadata = { title: "Editar compromisso | OrçaFácil" };
+export const metadata = { title: "Editar compromisso | OrçaSempre" };
 
 // /painel/agenda/ID/editar            -> editar
 // /painel/agenda/ID/editar?remarcar=1 -> remarcar (status vira "Remarcado")

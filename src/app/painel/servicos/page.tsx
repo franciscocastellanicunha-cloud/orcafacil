@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { TopoPrecos } from "../abas-precos";
 import { Catalogo } from "./catalogo";
 
-export const metadata = { title: "Preços dos serviços | OrçaFácil" };
+export const metadata = { title: "Preços dos serviços | OrçaSempre" };
 
 export default function ServicosPage() {
   return (

@@ -1,5 +1,5 @@
 -- =====================================================================
--- OrçaFácil — Plano anual (10% de desconto, cobrado uma vez por ano)
+-- OrçaSempre — Plano anual (10% de desconto, cobrado uma vez por ano)
 -- Como usar: Supabase > SQL Editor > New query > cole tudo > Run.
 -- Precisa do 009_assinatura.sql e do 010_legal.sql já rodados. Pode rodar mais de uma vez.
 -- Para desfazer: 011_plano_anual_desfazer.sql

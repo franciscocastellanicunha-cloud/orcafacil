@@ -1,5 +1,5 @@
 -- =====================================================================
--- OrçaFácil — Termos de Uso e Regras de Cancelamento com o plano anual
+-- OrçaSempre — Termos de Uso e Regras de Cancelamento com o plano anual
 -- Como usar: Supabase > SQL Editor > New query > cole tudo > Run.
 -- Rode DEPOIS do 011_plano_anual.sql. Pode rodar mais de uma vez (não duplica).
 --

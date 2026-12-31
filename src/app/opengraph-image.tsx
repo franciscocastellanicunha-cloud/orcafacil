@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 // Imagem que aparece quando o link do site é compartilhado (WhatsApp, Facebook...).
-export const alt = "OrçaFácil: orçamento profissional para eletricista, no celular";
+export const alt = "OrçaSempre: orçamento profissional para eletricista, no celular";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -38,7 +38,7 @@ export default function Image() {
             </svg>
           </div>
           <div style={{ display: "flex", fontSize: 64, fontWeight: 800 }}>
-            Orça<span style={{ color: "#fbbf24" }}>Fácil</span>
+            Orça<span style={{ color: "#fbbf24" }}>Sempre</span>
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>

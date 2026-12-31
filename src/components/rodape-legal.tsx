@@ -6,7 +6,7 @@ export function RodapeLegal({ className = "" }: { className?: string }) {
     { href: "/termos", rotulo: "Termos de Uso" },
     { href: "/privacidade", rotulo: "Privacidade" },
     { href: "/cancelamento", rotulo: "Cancelamento" },
-    { href: "/sobre", rotulo: "Sobre o OrçaFácil" },
+    { href: "/sobre", rotulo: "Sobre o OrçaSempre" },
   ];
   return (
     <footer className={`print:hidden ${className}`}>

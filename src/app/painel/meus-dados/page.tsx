@@ -7,7 +7,7 @@ import { ROTULO_SITUACAO_PEDIDO, TIPOS_SOLICITACAO, ehSituacaoPedido, ehTipoSoli
 import { createClient } from "@/lib/supabase/server";
 import { NovoPedido } from "./novo-pedido";
 
-export const metadata = { title: "Privacidade e meus dados | OrçaFácil" };
+export const metadata = { title: "Privacidade e meus dados | OrçaSempre" };
 
 export default function MeusDadosPage() {
   return (

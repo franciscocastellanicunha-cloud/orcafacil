@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "OrçaFácil",
+  title: "OrçaSempre",
   description: "Orçamentos profissionais para eletricistas.",
 };
 

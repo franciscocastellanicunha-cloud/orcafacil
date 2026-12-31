@@ -11,7 +11,7 @@ import { dataHoraBR } from "@/lib/legal/datas";
 import { formatarDinheiro } from "@/lib/orcamento/calculos";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Comprovante de pagamento | OrçaFácil" };
+export const metadata = { title: "Comprovante de pagamento | OrçaSempre" };
 
 export default function ComprovantePage({ params }: PageProps<"/painel/assinatura/pagamentos/[id]">) {
   return (
@@ -93,9 +93,9 @@ async function Comprovante({ params }: Pick<PageProps<"/painel/assinatura/pagame
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-2xl font-bold text-slate-900">
-              ⚡ Orça<span className="text-blue-700">Fácil</span>
+              ⚡ Orça<span className="text-blue-700">Sempre</span>
             </p>
-            <p className="text-sm text-slate-600">{f?.nomeEmpresarial || f?.nomeFantasia || "OrçaFácil"}</p>
+            <p className="text-sm text-slate-600">{f?.nomeEmpresarial || f?.nomeFantasia || "OrçaSempre"}</p>
             {docFornecedor && <p className="text-sm text-slate-600">{docFornecedor}</p>}
             {f?.endereco && <p className="text-sm text-slate-600">{f.endereco}</p>}
             {f?.email && <p className="text-sm text-slate-600">{f.email}</p>}
@@ -123,7 +123,7 @@ async function Comprovante({ params }: Pick<PageProps<"/painel/assinatura/pagame
           {c.confirmadoEm && <Linha rotulo="Confirmado pelo Asaas em">{dataBR(c.confirmadoEm)}</Linha>}
           <Linha rotulo="Forma de pagamento">{rotuloFormaAsaas(c.forma)}</Linha>
           <Linha rotulo="Serviço contratado">
-            Assinatura {c.meses === 12 ? "anual" : "mensal"} OrçaFácil ilimitado, referente a {dataBR(c.vencimento)} até{" "}
+            Assinatura {c.meses === 12 ? "anual" : "mensal"} OrçaSempre ilimitado, referente a {dataBR(c.vencimento)} até{" "}
             {dataBR(fimDoPeriodo(c.vencimento, c.meses ?? 1))}
           </Linha>
           <Linha rotulo="Pagador">
@@ -143,7 +143,7 @@ async function Comprovante({ params }: Pick<PageProps<"/painel/assinatura/pagame
         </dl>
 
         <p className="border-t border-slate-200 pt-3 text-xs text-slate-600">
-          Documento gerado pelo OrçaFácil com os dados confirmados pelo Asaas. Este comprovante de pagamento não substitui nota fiscal.
+          Documento gerado pelo OrçaSempre com os dados confirmados pelo Asaas. Este comprovante de pagamento não substitui nota fiscal.
         </p>
       </article>
     </div>

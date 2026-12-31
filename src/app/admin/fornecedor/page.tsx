@@ -9,7 +9,7 @@ export default function FornecedorPage() {
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Dados do fornecedor</h1>
         <p className="text-sm text-slate-600">
-          Aparecem em &quot;Sobre o OrçaFácil&quot;, nos Termos, na Privacidade e nos comprovantes. Deixe em branco o que ainda não existe: nada é inventado.
+          Aparecem em &quot;Sobre o OrçaSempre&quot;, nos Termos, na Privacidade e nos comprovantes. Deixe em branco o que ainda não existe: nada é inventado.
         </p>
       </div>
       <Suspense fallback={<p className="text-slate-600">Carregando...</p>}>

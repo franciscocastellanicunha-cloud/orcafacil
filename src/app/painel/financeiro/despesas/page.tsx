@@ -11,7 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AbasFinanceiro, AvisoSemSql } from "../componentes";
 import { Despesas } from "./despesas";
 
-export const metadata = { title: "Despesas | OrçaFácil" };
+export const metadata = { title: "Despesas | OrçaSempre" };
 
 export default function DespesasPage({ searchParams }: PageProps<"/painel/financeiro/despesas">) {
   return (

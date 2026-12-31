@@ -47,7 +47,7 @@ export async function buscarFornecedor(supabase: SupabaseClient): Promise<Fornec
   return {
     tipoPessoa: f.tipo_pessoa === "juridica" ? "juridica" : "fisica",
     nomeEmpresarial: f.nome_empresarial ?? "",
-    nomeFantasia: f.nome_fantasia || "OrçaFácil",
+    nomeFantasia: f.nome_fantasia || "OrçaSempre",
     documento: f.documento ?? "",
     endereco: f.endereco ?? "",
     email: f.email ?? "",

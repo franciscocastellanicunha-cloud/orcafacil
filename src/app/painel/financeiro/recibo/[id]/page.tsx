@@ -11,7 +11,7 @@ import { formatarData } from "@/lib/orcamento/dados";
 import { createClient } from "@/lib/supabase/server";
 import { AcoesPdf } from "@/app/painel/orcamentos/[id]/previa/acoes-pdf";
 
-export const metadata = { title: "Recibo | OrçaFácil" };
+export const metadata = { title: "Recibo | OrçaSempre" };
 
 export default function ReciboPage({ params }: PageProps<"/painel/financeiro/recibo/[id]">) {
   return (

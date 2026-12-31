@@ -8,11 +8,11 @@ import { buscarDadosEmpresa } from "@/lib/empresa";
 import { createClient } from "@/lib/supabase/server";
 import { FormAssinar } from "./form-assinar";
 
-export const metadata = { title: "Assinar | OrçaFácil" };
+export const metadata = { title: "Assinar | OrçaSempre" };
 
 const BENEFICIOS = [
   "Orçamentos ilimitados",
-  "Sem a marca “Feito com OrçaFácil” nos novos orçamentos",
+  "Sem a marca “Feito com OrçaSempre” nos novos orçamentos",
   "Agenda, financeiro, materiais e tudo o mais continuam liberados",
 ];
 
@@ -25,7 +25,7 @@ export default function AssinarPage({ searchParams }: PageProps<"/painel/assinat
 
       {/* Resumo do plano */}
       <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-        <h1 className="text-2xl font-bold text-slate-900">OrçaFácil ilimitado</h1>
+        <h1 className="text-2xl font-bold text-slate-900">OrçaSempre ilimitado</h1>
         <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
           <p className="text-3xl font-bold text-slate-900">
             {formatarDinheiro(PERIODOS.mensal.centavos)} <span className="text-base font-medium text-slate-600">por mês</span>

@@ -216,7 +216,7 @@ export function FormAssinar({
           . Até 7 dias depois da primeira assinatura, você pode pedir o reembolso integral.
         </p>
         <p className="text-center text-xs text-slate-600">
-          🔒 O pagamento é feito na página segura do Asaas. O OrçaFácil não vê nem guarda {ACEITA_CARTAO ? "dados do seu cartão" : "seus dados bancários"}.
+          🔒 O pagamento é feito na página segura do Asaas. O OrçaSempre não vê nem guarda {ACEITA_CARTAO ? "dados do seu cartão" : "seus dados bancários"}.
         </p>
       </div>
     </form>

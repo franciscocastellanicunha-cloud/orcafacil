@@ -1,4 +1,4 @@
-# OrçaFácil
+# OrçaSempre
 
 App de orçamentos para eletricistas. Stack: Next.js 16 + Supabase + Vercel.
 

@@ -6,7 +6,7 @@ import { buscarOrcamento } from "@/lib/orcamento/dados";
 import { createClient } from "@/lib/supabase/server";
 import { EditorOrcamento } from "./editor-orcamento";
 
-export const metadata = { title: "Orçamento | OrçaFácil" };
+export const metadata = { title: "Orçamento | OrçaSempre" };
 
 export default function OrcamentoPage({ params }: PageProps<"/painel/orcamentos/[id]">) {
   return (

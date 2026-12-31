@@ -4,14 +4,14 @@
 
 // Endereço do site, usado na prévia do WhatsApp e no Google.
 // Se tiver um domínio próprio, coloque na Vercel a variável NEXT_PUBLIC_SITE_URL
-// (ex.: https://www.orcafacil.com.br) e não precisa mexer aqui.
+// (ex.: https://www.orcasempre.com.br) e não precisa mexer aqui.
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://orcafacilapp.vercel.app").replace(/\/$/, "");
 
 // Número do WhatsApp para dúvidas: só números, com 55 e DDD (ex.: "5561999998888").
 // Vazio = o botão de WhatsApp não aparece no site.
 export const WHATSAPP_DUVIDAS = "";
 
-export const MENSAGEM_WHATSAPP = "Olá! Vi o site do OrçaFácil e tenho uma dúvida.";
+export const MENSAGEM_WHATSAPP = "Olá! Vi o site do OrçaSempre e tenho uma dúvida.";
 
 export function linkWhatsAppDuvidas() {
   const n = WHATSAPP_DUVIDAS.replace(/\D/g, "");

@@ -7,7 +7,7 @@ import { DESCONTO_ANUAL_PERCENTUAL, GRATIS_LIMITE, PERIODOS, type EstadoPlano } 
 import { formatarDinheiro } from "@/lib/orcamento/calculos";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Minha assinatura | OrçaFácil" };
+export const metadata = { title: "Minha assinatura | OrçaSempre" };
 
 const SELO: Record<EstadoPlano, { texto: string; cor: string }> = {
   gratis: { texto: "Plano grátis", cor: "bg-slate-100 text-slate-800" },
@@ -69,7 +69,7 @@ async function Conteudo() {
     <>
       <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg font-bold text-slate-900">{temAssinatura ? "OrçaFácil ilimitado" : "Plano grátis"}</h2>
+          <h2 className="text-lg font-bold text-slate-900">{temAssinatura ? "OrçaSempre ilimitado" : "Plano grátis"}</h2>
           <span className={`rounded-full px-3 py-1 text-sm font-semibold ${selo.cor}`}>{selo.texto}</span>
         </div>
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export const metadata = { title: "Problema na assinatura | OrçaFácil" };
+export const metadata = { title: "Problema na assinatura | OrçaSempre" };
 
 export default function ErroAssinaturaPage() {
   return (

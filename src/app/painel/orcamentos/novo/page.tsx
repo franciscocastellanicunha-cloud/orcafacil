@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { JanelaLimite } from "../../assinatura/janela-limite";
 import { PONTOS_DE_PARTIDA } from "@/lib/orcamento/pontos-de-partida";
 
-export const metadata = { title: "Novo orçamento | OrçaFácil" };
+export const metadata = { title: "Novo orçamento | OrçaSempre" };
 
 export default function NovoOrcamentoPage({ searchParams }: PageProps<"/painel/orcamentos/novo">) {
   return (

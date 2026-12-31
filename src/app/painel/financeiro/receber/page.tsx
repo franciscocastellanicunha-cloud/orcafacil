@@ -20,7 +20,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AbasFinanceiro, AvisoSemSql, BotaoAprovar } from "../componentes";
 import { CartaoCobranca } from "./cartao-cobranca";
 
-export const metadata = { title: "A receber | OrçaFácil" };
+export const metadata = { title: "A receber | OrçaSempre" };
 
 export default function ReceberPage() {
   return (

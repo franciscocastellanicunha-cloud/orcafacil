@@ -4,14 +4,14 @@ import { DOCUMENTOS, documentoDoFornecedor, TEXTO_FALTANDO } from "@/lib/legal/d
 import { buscarFornecedor } from "@/lib/legal/dados";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Sobre o OrçaFácil | OrçaFácil" };
+export const metadata = { title: "Sobre o OrçaSempre | OrçaSempre" };
 
 // Quem fornece o serviço. Os dados vêm de /admin > Fornecedor (nada é inventado).
 export default function SobrePage() {
   return (
     <div className="space-y-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">Sobre o OrçaFácil</h1>
+        <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">Sobre o OrçaSempre</h1>
         <p className="text-slate-700">Orçamentos, agenda e financeiro para eletricistas autônomos.</p>
       </header>
       <Suspense fallback={<p className="text-slate-600">Carregando...</p>}>

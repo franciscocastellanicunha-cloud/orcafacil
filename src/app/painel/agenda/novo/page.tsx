@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { FormCompromisso } from "../form-compromisso";
 import { opcoesDeOrcamento } from "../opcoes-orcamento";
 
-export const metadata = { title: "Novo compromisso | OrçaFácil" };
+export const metadata = { title: "Novo compromisso | OrçaSempre" };
 
 export default function NovoCompromissoPage({ searchParams }: PageProps<"/painel/agenda/novo">) {
   return (

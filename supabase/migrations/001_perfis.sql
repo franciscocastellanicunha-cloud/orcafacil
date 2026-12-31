@@ -1,5 +1,5 @@
 -- =====================================================================
--- OrçaFácil — Tabela de perfil do eletricista
+-- OrçaSempre — Tabela de perfil do eletricista
 -- Como usar: Supabase > SQL Editor > New query > cole tudo > Run.
 -- =====================================================================
 

@@ -31,7 +31,7 @@ async function chamar<T>(caminho: string, metodo: "GET" | "POST" | "DELETE", cor
     headers: {
       access_token: chave,
       "Content-Type": "application/json",
-      "User-Agent": "OrcaFacil",
+      "User-Agent": "OrcaSempre",
     },
     body: corpo === undefined ? undefined : JSON.stringify(corpo),
     cache: "no-store",
@@ -81,7 +81,7 @@ export async function criarAssinaturaAsaas(d: {
     value: d.valorCentavos / 100,
     nextDueDate: d.primeiroVencimento,
     cycle: d.periodo === "anual" ? "YEARLY" : "MONTHLY",
-    description: d.periodo === "anual" ? "OrçaFácil ilimitado (assinatura anual)" : "OrçaFácil ilimitado (assinatura mensal)",
+    description: d.periodo === "anual" ? "OrçaSempre ilimitado (assinatura anual)" : "OrçaSempre ilimitado (assinatura mensal)",
     externalReference: d.usuarioId,
   });
   return r.id;

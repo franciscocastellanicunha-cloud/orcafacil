@@ -1,5 +1,5 @@
 -- =====================================================================
--- OrçaFácil — Materiais nos orçamentos + "preço lembrado" de cada material
+-- OrçaSempre — Materiais nos orçamentos + "preço lembrado" de cada material
 -- Como usar: Supabase > SQL Editor > New query > cole tudo > Run.
 -- Precisa do 004_catalogo.sql já rodado. Pode rodar mais de uma vez.
 -- Para desfazer: 006_materiais_desfazer.sql

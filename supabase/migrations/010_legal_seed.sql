@@ -1,5 +1,5 @@
 -- =====================================================================
--- OrçaFácil — Versão 1 dos documentos legais (MINUTAS para revisão jurídica).
+-- OrçaSempre — Versão 1 dos documentos legais (MINUTAS para revisão jurídica).
 -- Como usar: Supabase > SQL Editor > New query > cole tudo > Run.
 -- Precisa do 010_legal.sql já rodado. Só insere se o documento ainda não tiver versão
 -- (pode rodar mais de uma vez). Versões novas: publique pela área /admin do app.
@@ -26,9 +26,9 @@ Ao criar uma conta e marcar a caixa "Li e aceito os Termos de Uso", você declar
 - Telefone / WhatsApp: {{fornecedor_telefone}}
 - Responsável pelo serviço: {{fornecedor_responsavel}}
 
-Esses dados também ficam na página "Sobre o OrçaFácil".
+Esses dados também ficam na página "Sobre o OrçaSempre".
 
-## 3. O que o OrçaFácil faz
+## 3. O que o OrçaSempre faz
 
 - Criação de orçamentos (detalhados ou com valor fechado), com serviços, materiais, condições de pagamento e geração de PDF para enviar ao seu cliente, inclusive com mensagem pronta para o WhatsApp.
 - Catálogo de serviços, materiais sugeridos por serviço e tabela com os seus preços.
@@ -38,11 +38,11 @@ Esses dados também ficam na página "Sobre o OrçaFácil".
 
 Preços médios e materiais sugeridos são **apenas referências**. Conferir quantidades, valores, normas técnicas e a viabilidade de cada serviço é responsabilidade do profissional.
 
-O OrçaFácil não emite nota fiscal, não presta serviços elétricos e não participa da negociação entre você e os seus clientes.
+O OrçaSempre não emite nota fiscal, não presta serviços elétricos e não participa da negociação entre você e os seus clientes.
 
 ## 4. Cadastro e responsabilidades do usuário
 
-- Para usar o OrçaFácil é preciso ter 18 anos ou mais.
+- Para usar o OrçaSempre é preciso ter 18 anos ou mais.
 - Você deve informar dados verdadeiros e mantê-los atualizados.
 - A conta é pessoal. Guarde sua senha e não a compartilhe: você responde pelo que for feito com a sua conta. Se suspeitar de uso indevido, troque a senha e avise o atendimento.
 - Os dados dos seus clientes que você cadastra (nome, telefone, endereço do serviço e valores) são de sua responsabilidade: use-os somente para a sua atividade profissional e informe seus clientes sobre esse uso. Veja a Política de Privacidade, seção "Papéis".
@@ -51,7 +51,7 @@ O OrçaFácil não emite nota fiscal, não presta serviços elétricos e não pa
 
 Não é permitido:
 
-- usar o OrçaFácil para atividades ilegais, fraudes ou para enganar clientes;
+- usar o OrçaSempre para atividades ilegais, fraudes ou para enganar clientes;
 - tentar acessar dados de outros usuários, burlar o limite do plano grátis ou as regras de pagamento, ou explorar falhas do sistema;
 - usar robôs para copiar dados em massa, sobrecarregar o serviço ou fazer engenharia reversa do software;
 - cadastrar conteúdo ofensivo, discriminatório ou que viole direitos de outras pessoas.
@@ -61,14 +61,14 @@ Não é permitido:
 ### Plano grátis
 
 - Cada conta pode criar **{{limite_gratis}} orçamentos grátis no total** (não é por mês). Excluir um orçamento não devolve o crédito.
-- Orçamentos criados no plano grátis levam a marca "Feito com OrçaFácil" no PDF e na mensagem do WhatsApp.
+- Orçamentos criados no plano grátis levam a marca "Feito com OrçaSempre" no PDF e na mensagem do WhatsApp.
 - Depois de usar os orçamentos grátis, tudo o que você já cadastrou continua disponível para consultar e editar; só a criação de novos orçamentos fica bloqueada até você assinar.
 
 ### Assinatura
 
 - Valores: **{{preco}} por mês** (plano mensal) ou **{{preco_anual}} por ano** (plano anual, com {{desconto_anual}}% de desconto, o equivalente a {{preco_anual_mes}} por mês). Os dois têm orçamentos ilimitados e sem a marca.
 - O plano anual é cobrado de uma vez, no início de cada ano de assinatura.
-- Forma de pagamento: **Pix**, gerado pelo **Asaas**, instituição de pagamento parceira. O OrçaFácil não recebe nem guarda dados da sua conta bancária.
+- Forma de pagamento: **Pix**, gerado pelo **Asaas**, instituição de pagamento parceira. O OrçaSempre não recebe nem guarda dados da sua conta bancária.
 - O acesso ilimitado é liberado somente depois que o Asaas confirma o pagamento.
 - Se o preço mudar, você será avisado com antecedência e o novo valor só valerá a partir da renovação seguinte ao aviso.
 - Os comprovantes ficam em "Minha assinatura > Histórico de pagamentos". O comprovante de pagamento **não é nota fiscal**.
@@ -90,14 +90,14 @@ Não é permitido:
 
 ## 9. Disponibilidade e manutenção
 
-- Trabalhamos para manter o OrçaFácil disponível, mas não é possível garantir funcionamento sem nenhuma interrupção: podem ocorrer manutenções, falhas de internet ou dos provedores de hospedagem, banco de dados e pagamento.
+- Trabalhamos para manter o OrçaSempre disponível, mas não é possível garantir funcionamento sem nenhuma interrupção: podem ocorrer manutenções, falhas de internet ou dos provedores de hospedagem, banco de dados e pagamento.
 - Sempre que possível, manutenções programadas serão avisadas com antecedência.
 - Funcionalidades podem ser melhoradas, alteradas ou retiradas. Mudanças que reduzam de forma relevante o que é oferecido na assinatura serão avisadas com antecedência.
 - Recomendamos guardar o PDF dos orçamentos e recibos importantes.
 
 ## 10. Limitações de responsabilidade
 
-O OrçaFácil é uma ferramenta de apoio à gestão. Ele não responde por:
+O OrçaSempre é uma ferramenta de apoio à gestão. Ele não responde por:
 
 - preços, quantidades e condições definidos por você nos orçamentos;
 - negociações, serviços e pagamentos entre você e os seus clientes;
@@ -108,8 +108,8 @@ Nada nestes Termos afasta direitos garantidos pelo Código de Defesa do Consumid
 
 ## 11. Propriedade intelectual
 
-- O software, a marca OrçaFácil, o visual, os textos e o catálogo de serviços e materiais pertencem ao fornecedor. Enquanto a sua conta estiver ativa, você recebe uma licença de uso pessoal, não exclusiva e intransferível.
-- O seu conteúdo (logo, orçamentos, preços e dados de clientes) continua sendo seu. Você autoriza o OrçaFácil apenas a guardá-lo e processá-lo para prestar o serviço.
+- O software, a marca OrçaSempre, o visual, os textos e o catálogo de serviços e materiais pertencem ao fornecedor. Enquanto a sua conta estiver ativa, você recebe uma licença de uso pessoal, não exclusiva e intransferível.
+- O seu conteúdo (logo, orçamentos, preços e dados de clientes) continua sendo seu. Você autoriza o OrçaSempre apenas a guardá-lo e processá-lo para prestar o serviço.
 
 ## 12. Suspensão e encerramento de contas
 
@@ -152,8 +152,8 @@ Marcar "Li e estou ciente da Política de Privacidade" no cadastro **não é uma
 
 ## 3. Papéis: quem decide sobre cada dado
 
-- **Dados da sua conta, da sua assinatura e do uso do app:** o OrçaFácil é o **controlador** (decide como e por que são tratados).
-- **Dados dos seus clientes** que você cadastra (nome, telefone, endereço do serviço, orçamentos e pagamentos): **você, profissional, é o controlador**, e o OrçaFácil atua como **operador**, tratando esses dados somente para guardar e mostrar para você, seguindo as suas instruções. O OrçaFácil não usa esses dados para outros fins, não os vende e não entra em contato com os seus clientes.
+- **Dados da sua conta, da sua assinatura e do uso do app:** o OrçaSempre é o **controlador** (decide como e por que são tratados).
+- **Dados dos seus clientes** que você cadastra (nome, telefone, endereço do serviço, orçamentos e pagamentos): **você, profissional, é o controlador**, e o OrçaSempre atua como **operador**, tratando esses dados somente para guardar e mostrar para você, seguindo as suas instruções. O OrçaSempre não usa esses dados para outros fins, não os vende e não entra em contato com os seus clientes.
 - Se um cliente seu pedir acesso ou exclusão dos dados dele, ele deve falar com você. Se o pedido chegar até nós, encaminharemos a você.
 
 ## 4. Dados que tratamos e por quê
@@ -161,7 +161,7 @@ Marcar "Li e estou ciente da Política de Privacidade" no cadastro **não é uma
 ### Conta e perfil
 
 - Nome, telefone / WhatsApp, e-mail e nome da empresa (opcional): para criar e proteger a sua conta e falar com você sobre o serviço. Base legal: execução do contrato.
-- Senha: guardada de forma criptografada pelo serviço de login. Ninguém do OrçaFácil consegue vê-la.
+- Senha: guardada de forma criptografada pelo serviço de login. Ninguém do OrçaSempre consegue vê-la.
 - Se você entrar com o Google: nome, e-mail e identificador da sua conta Google, enviados pelo próprio Google.
 
 ### Dados da sua empresa (opcionais)
@@ -174,9 +174,9 @@ Marcar "Li e estou ciente da Política de Privacidade" no cadastro **não é uma
 
 ### Assinatura e pagamentos
 
-- Ao assinar, você informa nome, e-mail e CPF ou CNPJ do pagador. Esses dados são enviados ao **Asaas**, porque são exigidos para emitir a cobrança. No OrçaFácil ficam guardados apenas o nome e o CPF/CNPJ **com parte escondida**, para aparecer no comprovante.
+- Ao assinar, você informa nome, e-mail e CPF ou CNPJ do pagador. Esses dados são enviados ao **Asaas**, porque são exigidos para emitir a cobrança. No OrçaSempre ficam guardados apenas o nome e o CPF/CNPJ **com parte escondida**, para aparecer no comprovante.
 - Também guardamos a forma de pagamento, valores, vencimentos, datas de pagamento e confirmação, situação (paga, pendente, estornada) e os códigos das transações no Asaas. Base legal: execução do contrato e cumprimento de obrigações legais.
-- **Dados bancários não passam pelo OrçaFácil:** o Pix é pago no app do seu banco, pela cobrança gerada pelo Asaas.
+- **Dados bancários não passam pelo OrçaSempre:** o Pix é pago no app do seu banco, pela cobrança gerada pelo Asaas.
 
 ### Aceites e pedidos
 
@@ -237,7 +237,7 @@ Você pode pedir: confirmação de que tratamos seus dados, acesso, correção, 
 
 ## 11. Menores de idade
 
-O OrçaFácil é destinado a profissionais maiores de 18 anos.
+O OrçaSempre é destinado a profissionais maiores de 18 anos.
 
 ## 12. Alterações desta Política
 

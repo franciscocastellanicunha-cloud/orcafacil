@@ -9,7 +9,7 @@ import { buscarPlano } from "@/lib/assinatura/plano";
 import { createClient } from "@/lib/supabase/server";
 import { MontarOrcamento } from "./montar-orcamento";
 
-export const metadata = { title: "Novo orçamento | OrçaFácil" };
+export const metadata = { title: "Novo orçamento | OrçaSempre" };
 
 // /painel/orcamentos/novo/montar?ponto=ponto|empreita|metro_quadrado
 export default function MontarOrcamentoPage({ searchParams }: PageProps<"/painel/orcamentos/novo/montar">) {

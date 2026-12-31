@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AvisoLembretes } from "./aviso-lembretes";
 import { CartaoCompromisso } from "./cartao-compromisso";
 
-export const metadata = { title: "Agenda | OrçaFácil" };
+export const metadata = { title: "Agenda | OrçaSempre" };
 
 const DIAS_PROXIMOS = 60;
 const ehData = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v));

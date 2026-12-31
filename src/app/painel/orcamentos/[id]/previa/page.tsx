@@ -22,7 +22,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AcoesPdf } from "./acoes-pdf";
 import { BotaoAprovar } from "@/app/painel/financeiro/componentes";
 
-export const metadata = { title: "Orçamento | OrçaFácil" };
+export const metadata = { title: "Orçamento | OrçaSempre" };
 
 export default function PreviaPage({ params, searchParams }: PageProps<"/painel/orcamentos/[id]/previa">) {
   return (
@@ -113,7 +113,7 @@ async function Previa({ params, searchParams }: Pick<PageProps<"/painel/orcament
     });
   }
 
-  // Marca "Feito com OrçaFácil": só nos orçamentos criados no plano grátis (SQL 009).
+  // Marca "Feito com OrçaSempre": só nos orçamentos criados no plano grátis (SQL 009).
   // Sem o SQL, a pergunta dá erro e a marca não aparece.
   const { data: plano, error: erroPlano } = await supabase
     .from("orcamentos")
@@ -129,7 +129,7 @@ async function Previa({ params, searchParams }: Pick<PageProps<"/painel/orcament
     `Olá${orcamento.clienteNome ? `, ${orcamento.clienteNome.split(" ")[0]}` : ""}! Segue o orçamento${nomeEmpresa ? ` da ${nomeEmpresa}` : ""}.`,
     `Total: ${formatarDinheiro(total)}${f ? ` · válido até ${formatarData(f.validade)}` : ""}.`,
     "Estou enviando o PDF em seguida. Qualquer dúvida, é só chamar!",
-    ...(comMarca ? ["", "Feito com OrçaFácil"] : []),
+    ...(comMarca ? ["", "Feito com OrçaSempre"] : []),
   ].join("\n");
   const linkWhatsApp =
     telefone.length >= 10 ? `https://wa.me/${telefone.length <= 11 ? `55${telefone}` : telefone}?text=${encodeURIComponent(mensagem)}` : null;
@@ -338,7 +338,7 @@ async function Previa({ params, searchParams }: Pick<PageProps<"/painel/orcament
 
         {comMarca && (
           <p className="border-t border-slate-200 pt-3 text-center text-xs text-slate-600">
-            Feito com <strong className="font-semibold">⚡ OrçaFácil</strong>
+            Feito com <strong className="font-semibold">⚡ OrçaSempre</strong>
           </p>
         )}
       </article>

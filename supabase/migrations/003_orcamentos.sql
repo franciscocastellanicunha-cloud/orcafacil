@@ -1,5 +1,5 @@
 -- =====================================================================
--- OrçaFácil — Orçamentos (mínimo) + forma de cobrança por item
+-- OrçaSempre — Orçamentos (mínimo) + forma de cobrança por item
 -- Como usar: Supabase > SQL Editor > New query > cole tudo > Run.
 -- Pode rodar mais de uma vez. Para desfazer: 003_orcamentos_desfazer.sql
 --

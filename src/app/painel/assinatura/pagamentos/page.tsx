@@ -8,7 +8,7 @@ import { dataHoraBR } from "@/lib/legal/datas";
 import { formatarDinheiro } from "@/lib/orcamento/calculos";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Histórico de pagamentos | OrçaFácil" };
+export const metadata = { title: "Histórico de pagamentos | OrçaSempre" };
 
 export default function HistoricoPage() {
   return (
@@ -65,7 +65,7 @@ async function Conteudo() {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="text-lg font-bold text-slate-900">{formatarDinheiro(c.valorCentavos)}</p>
-                  <p className="text-sm text-slate-600">OrçaFácil ilimitado · mensal</p>
+                  <p className="text-sm text-slate-600">OrçaSempre ilimitado · mensal</p>
                 </div>
                 <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${s.cor}`}>{s.texto}</span>
               </div>

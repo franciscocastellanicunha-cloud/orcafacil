@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AvisoSemSql } from "../componentes";
 import { FormAjustes } from "./form-ajustes";
 
-export const metadata = { title: "Ajustes do financeiro | OrçaFácil" };
+export const metadata = { title: "Ajustes do financeiro | OrçaSempre" };
 
 export default function AjustesPage() {
   return (

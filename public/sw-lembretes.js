@@ -1,4 +1,4 @@
-// Service worker mínimo do OrçaFácil: só serve para mostrar o aviso de lembrete
+// Service worker mínimo do OrçaSempre: só serve para mostrar o aviso de lembrete
 // (no Android o Chrome exige isto) e abrir o compromisso ao tocar no aviso.
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));

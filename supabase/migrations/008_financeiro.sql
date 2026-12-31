@@ -1,5 +1,5 @@
 -- =====================================================================
--- OrçaFácil — Financeiro: contas a receber, pagamentos, despesas e ajustes
+-- OrçaSempre — Financeiro: contas a receber, pagamentos, despesas e ajustes
 -- Como usar: Supabase > SQL Editor > New query > cole tudo > Run.
 -- Precisa do 007_finalizar_orcamento.sql já rodado. Pode rodar mais de uma vez.
 -- Para desfazer: 008_financeiro_desfazer.sql

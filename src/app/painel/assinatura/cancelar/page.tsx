@@ -11,7 +11,7 @@ import { formatarDinheiro } from "@/lib/orcamento/calculos";
 import { createClient } from "@/lib/supabase/server";
 import { FluxoCancelar } from "./fluxo-cancelar";
 
-export const metadata = { title: "Cancelamento de assinatura | OrçaFácil" };
+export const metadata = { title: "Cancelamento de assinatura | OrçaSempre" };
 
 const RESULTADO = {
   cancelada: { texto: "Cancelada", cor: "text-green-800" },
@@ -70,7 +70,7 @@ async function Conteudo() {
       <FluxoCancelar
         d={{
           ativa,
-          plano: `OrçaFácil ilimitado (${PERIODOS[periodo].rotulo.toLowerCase()})`,
+          plano: `OrçaSempre ilimitado (${PERIODOS[periodo].rotulo.toLowerCase()})`,
           valor: `${formatarDinheiro(PERIODOS[periodo].centavos)} ${PERIODOS[periodo].por}`,
           anual: contaAnual
             ? {

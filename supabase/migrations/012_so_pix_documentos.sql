@@ -1,5 +1,5 @@
 -- =====================================================================
--- OrçaFácil — Documentos legais: assinatura paga só por Pix (temporário)
+-- OrçaSempre — Documentos legais: assinatura paga só por Pix (temporário)
 -- Como usar: Supabase > SQL Editor > New query > cole tudo > Run.
 -- Rode DEPOIS do 010_legal_seed.sql (e do 011, se usar). Pode rodar mais de uma vez (não duplica).
 --
@@ -20,7 +20,7 @@ select d.tipo, d.versao + 1, d.titulo, novo.conteudo,
 from public.documentos_legais d
 cross join lateral (select replace(replace(replace(d.conteudo,
       $t$- Formas de pagamento: cartão de crédito ou Pix, processados pelo **Asaas**, instituição de pagamento parceira. Os dados do cartão são digitados diretamente na página do Asaas: o OrçaFácil não recebe nem guarda esses dados.$t$,
-      $t$- Forma de pagamento: **Pix**, gerado pelo **Asaas**, instituição de pagamento parceira. O OrçaFácil não recebe nem guarda dados da sua conta bancária.$t$),
+      $t$- Forma de pagamento: **Pix**, gerado pelo **Asaas**, instituição de pagamento parceira. O OrçaSempre não recebe nem guarda dados da sua conta bancária.$t$),
       $t$- No cartão de crédito, cada renovação é cobrada no cartão informado, conforme as regras do Asaas.$t$ || E'\n', ''),
       $t$- No cartão de crédito, a mensalidade é cobrada no cartão informado, conforme as regras do Asaas.$t$ || E'\n', '') as conteudo) novo
 where d.tipo = $t$termos$t$
@@ -35,7 +35,7 @@ select d.tipo, d.versao + 1, d.titulo, novo.conteudo,
 from public.documentos_legais d
 cross join lateral (select replace(d.conteudo,
       $t$- **Dados do cartão de crédito nunca passam pelo OrçaFácil:** são digitados diretamente na página do Asaas.$t$,
-      $t$- **Dados bancários não passam pelo OrçaFácil:** o Pix é pago no app do seu banco, pela cobrança gerada pelo Asaas.$t$) as conteudo) novo
+      $t$- **Dados bancários não passam pelo OrçaSempre:** o Pix é pago no app do seu banco, pela cobrança gerada pelo Asaas.$t$) as conteudo) novo
 where d.tipo = $t$privacidade$t$
   and d.versao = (select max(versao) from public.documentos_legais where tipo = $t$privacidade$t$)
   and d.conteudo like $t$%cartão de crédito%$t$

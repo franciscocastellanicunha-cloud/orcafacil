@@ -1,5 +1,5 @@
 -- =====================================================================
--- OrçaFácil — Etapa "Finalizar orçamento": valores, pagamento e opções do PDF
+-- OrçaSempre — Etapa "Finalizar orçamento": valores, pagamento e opções do PDF
 -- Como usar: Supabase > SQL Editor > New query > cole tudo > Run.
 -- Precisa do 006_materiais.sql já rodado. Pode rodar mais de uma vez.
 -- Para desfazer: 007_finalizar_orcamento_desfazer.sql

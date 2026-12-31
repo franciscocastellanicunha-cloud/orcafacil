@@ -10,7 +10,7 @@ export function Logo() {
         ⚡
       </span>
       <span className="text-2xl font-bold tracking-tight text-slate-900">
-        Orça<span className="text-blue-700">Fácil</span>
+        Orça<span className="text-blue-700">Sempre</span>
       </span>
     </div>
   );

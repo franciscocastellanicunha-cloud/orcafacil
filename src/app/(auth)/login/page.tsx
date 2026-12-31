@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { LoginForm } from "./login-form";
 
-export const metadata = { title: "Entrar | OrçaFácil" };
+export const metadata = { title: "Entrar | OrçaSempre" };
 
 const MENSAGENS: Record<string, string> = {
   link: "O link expirou ou já foi usado. Faça login ou peça um novo link.",

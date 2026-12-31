@@ -1,5 +1,5 @@
 -- =====================================================================
--- OrçaFácil — Agenda de compromissos
+-- OrçaSempre — Agenda de compromissos
 -- Como usar: Supabase > SQL Editor > New query > cole tudo > Run.
 -- Pode rodar mais de uma vez. Para desfazer: 005_agenda_desfazer.sql
 --

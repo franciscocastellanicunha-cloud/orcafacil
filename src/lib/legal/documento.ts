@@ -30,7 +30,7 @@ export type Fornecedor = {
 export const FORNECEDOR_VAZIO: Fornecedor = {
   tipoPessoa: "fisica",
   nomeEmpresarial: "",
-  nomeFantasia: "OrçaFácil",
+  nomeFantasia: "OrçaSempre",
   documento: "",
   endereco: "",
   email: "",
@@ -52,7 +52,7 @@ export function camposDoDocumento(
   extras: { preco: string; limiteGratis: number; toleranciaDias: number; precoAnual?: string; precoAnualMes?: string; descontoAnual?: number },
 ) {
   return {
-    nome_fantasia: f.nomeFantasia || "OrçaFácil",
+    nome_fantasia: f.nomeFantasia || "OrçaSempre",
     fornecedor_nome: f.nomeEmpresarial,
     fornecedor_documento: documentoDoFornecedor(f),
     fornecedor_endereco: f.endereco,

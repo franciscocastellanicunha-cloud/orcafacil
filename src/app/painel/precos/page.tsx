@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { TopoPrecos } from "../abas-precos";
 import { ListaPrecos } from "./lista-precos";
 
-export const metadata = { title: "Preços dos materiais | OrçaFácil" };
+export const metadata = { title: "Preços dos materiais | OrçaSempre" };
 
 export default function MeusPrecosPage() {
   return (

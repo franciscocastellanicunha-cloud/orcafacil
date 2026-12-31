@@ -8,7 +8,7 @@ import { buscarFinalizacao, finalizacaoInicial } from "@/lib/orcamento/finalizac
 import { createClient } from "@/lib/supabase/server";
 import { FinalizarOrcamento } from "./finalizar-orcamento";
 
-export const metadata = { title: "Finalizar orçamento | OrçaFácil" };
+export const metadata = { title: "Finalizar orçamento | OrçaSempre" };
 
 export default function FinalizarPage({ params }: PageProps<"/painel/orcamentos/[id]/finalizar">) {
   return (

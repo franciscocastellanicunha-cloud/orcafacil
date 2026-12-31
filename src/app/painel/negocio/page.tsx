@@ -5,7 +5,7 @@ import { sair } from "@/app/auth/actions";
 import { buscarDadosEmpresa } from "@/lib/empresa";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Meu negócio | OrçaFácil" };
+export const metadata = { title: "Meu negócio | OrçaSempre" };
 
 // Tudo o que se configura uma vez: dados da empresa e preços.
 export default function MeuNegocioPage() {

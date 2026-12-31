@@ -1,4 +1,4 @@
-// Financeiro do OrçaFácil: contas a receber, despesas, painel do mês e lucro por obra.
+// Financeiro do OrçaSempre: contas a receber, despesas, painel do mês e lucro por obra.
 // Dinheiro sempre em CENTAVOS inteiros; percentuais em CENTÉSIMOS de ponto (2,99% = 299).
 import { formatarDinheiro } from "../orcamento/calculos.ts";
 import { percentualDe, somarDias } from "../orcamento/pagamento.ts";

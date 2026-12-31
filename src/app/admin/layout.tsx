@@ -4,9 +4,9 @@ import { Logo } from "@/components/ui";
 import { exigirAdmin } from "./guarda";
 import { MenuAdmin } from "./menu";
 
-export const metadata = { title: "Área administrativa | OrçaFácil" };
+export const metadata = { title: "Área administrativa | OrçaSempre" };
 
-// Área do responsável pelo OrçaFácil. Cada página e cada ação conferem de novo se é administrador.
+// Área do responsável pelo OrçaSempre. Cada página e cada ação conferem de novo se é administrador.
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-full flex-1 bg-slate-100">

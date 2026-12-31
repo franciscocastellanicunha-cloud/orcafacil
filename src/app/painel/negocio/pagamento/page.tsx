@@ -5,7 +5,7 @@ import { buscarConfiguracoes, linksApresentacao } from "@/lib/negocio/configurac
 import { createClient } from "@/lib/supabase/server";
 import { ConfiguracoesForm } from "./configuracoes-form";
 
-export const metadata = { title: "Pagamento e PDF | OrçaFácil" };
+export const metadata = { title: "Pagamento e PDF | OrçaSempre" };
 
 // Configurações do meu negócio: dados de pagamento e padrões do orçamento/PDF.
 export default function PagamentoPdfPage() {

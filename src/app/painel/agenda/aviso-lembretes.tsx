@@ -46,7 +46,7 @@ export function AvisoLembretes() {
     mostrarAviso({
       compromissoId: "teste",
       titulo: "Em 1h: Teste de lembrete",
-      corpo: "É assim que o OrçaFácil vai te avisar dos compromissos.",
+      corpo: "É assim que o OrçaSempre vai te avisar dos compromissos.",
       link: "/painel/agenda",
     });
     setTestou(true);
@@ -61,7 +61,7 @@ export function AvisoLembretes() {
       {pedir && (
         <div className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
           <p className="font-medium">Quer ser avisado antes dos compromissos?</p>
-          <p className="mt-0.5 text-blue-800">O aviso aparece enquanto o OrçaFácil estiver aberto neste aparelho.</p>
+          <p className="mt-0.5 text-blue-800">O aviso aparece enquanto o OrçaSempre estiver aberto neste aparelho.</p>
           <div className="mt-2 flex gap-2">
             <button
               type="button"

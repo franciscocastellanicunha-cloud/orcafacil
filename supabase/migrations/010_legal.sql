@@ -1,5 +1,5 @@
 -- =====================================================================
--- OrçaFácil — Documentos legais, aceites, fornecedor, cancelamentos,
+-- OrçaSempre — Documentos legais, aceites, fornecedor, cancelamentos,
 -- pedidos (reembolso / dados pessoais), histórico de pagamentos e área administrativa.
 -- Como usar: Supabase > SQL Editor > New query > cole tudo > Run.
 -- Precisa do 009_assinatura.sql já rodado. Pode rodar mais de uma vez.
@@ -41,7 +41,7 @@ create table if not exists public.fornecedor (
   id               boolean primary key default true check (id),
   tipo_pessoa      text not null default 'fisica' check (tipo_pessoa in ('fisica', 'juridica')),
   nome_empresarial text not null default '' check (length(nome_empresarial) <= 200), -- razão social ou nome completo
-  nome_fantasia    text not null default 'OrçaFácil' check (length(nome_fantasia) between 1 and 100),
+  nome_fantasia    text not null default 'OrçaSempre' check (length(nome_fantasia) between 1 and 100),
   documento        text not null default '' check (documento ~ '^([0-9]{11}|[0-9A-Z]{12}[0-9]{2})?$'), -- CPF ou CNPJ, só dígitos
   endereco         text not null default '' check (length(endereco) <= 300),
   email            text not null default '' check (length(email) <= 200),

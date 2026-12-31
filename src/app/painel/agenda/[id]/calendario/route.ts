@@ -11,7 +11,7 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/painel/agenda/[
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return new Response("Entre no OrçaFácil para baixar.", { status: 401 });
+  if (!user) return new Response("Entre no OrçaSempre para baixar.", { status: 401 });
 
   const c = await buscarCompromisso(supabase, user.id, id);
   if (!c) return new Response("Compromisso não encontrado.", { status: 404 });

@@ -8,7 +8,7 @@ import { aceitesPendentes, buscarDocumento, dataBRDeInstante } from "@/lib/legal
 import { createClient } from "@/lib/supabase/server";
 import { FormAceite } from "./form-aceite";
 
-export const metadata = { title: "Aceite dos documentos | OrçaFácil" };
+export const metadata = { title: "Aceite dos documentos | OrçaSempre" };
 
 // Primeiro acesso (conta pelo Google ou antiga) ou nova versão relevante dos documentos.
 export default function AceitePage() {
@@ -47,8 +47,8 @@ async function Conteudo() {
         <h1 className="text-xl font-bold text-slate-900">{novaVersao ? "Atualizamos nossos documentos" : "Antes de começar"}</h1>
         <p className="text-sm text-slate-700">
           {novaVersao
-            ? "Houve uma mudança importante. Leia e aceite a nova versão para continuar usando o OrçaFácil."
-            : "Leia os documentos abaixo e confirme para usar o OrçaFácil."}
+            ? "Houve uma mudança importante. Leia e aceite a nova versão para continuar usando o OrçaSempre."
+            : "Leia os documentos abaixo e confirme para usar o OrçaSempre."}
         </p>
       </div>
 

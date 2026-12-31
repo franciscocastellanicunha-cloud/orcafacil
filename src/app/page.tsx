@@ -10,7 +10,7 @@ import { TelaAgenda, TelaFinanceiro, TelaMontar, TelaOrcamento } from "./_site/t
 
 // Site de vendas (página inicial). Quem já está logado é levado ao painel pelo proxy.
 
-const TITULO = "OrçaFácil: aplicativo de orçamento para eletricista";
+const TITULO = "OrçaSempre: aplicativo de orçamento para eletricista";
 const DESCRICAO =
   "Monte orçamento de serviço elétrico no celular, com seus preços, e mande em PDF pelo WhatsApp. Agenda e controle de quem pagou. Comece grátis.";
 
@@ -32,8 +32,8 @@ export const metadata: Metadata = {
     type: "website",
     locale: "pt_BR",
     url: "/",
-    siteName: "OrçaFácil",
-    title: "OrçaFácil: orçamento profissional na mão do cliente",
+    siteName: "OrçaSempre",
+    title: "OrçaSempre: orçamento profissional na mão do cliente",
     description: "Monte o orçamento no celular e mande em PDF pelo WhatsApp. Os 5 primeiros são grátis.",
   },
   twitter: { card: "summary_large_image" },
@@ -61,7 +61,7 @@ const PERGUNTAS = [
   },
   {
     p: "Meus dados ficam seguros?",
-    r: "Cada conta só enxerga os próprios orçamentos, clientes e valores. O pagamento é por Pix, gerado pelo Asaas: o OrçaFácil não vê nem guarda seus dados bancários. E você pode pedir a exclusão dos seus dados pelo app quando quiser.",
+    r: "Cada conta só enxerga os próprios orçamentos, clientes e valores. O pagamento é por Pix, gerado pelo Asaas: o OrçaSempre não vê nem guarda seus dados bancários. E você pode pedir a exclusão dos seus dados pelo app quando quiser.",
   },
 ];
 
@@ -177,7 +177,7 @@ export default function SiteDeVendas() {
     {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
-      name: "OrçaFácil",
+      name: "OrçaSempre",
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web, Android, iOS",
       description: DESCRICAO,
@@ -206,7 +206,7 @@ export default function SiteDeVendas() {
       {/* Menu do topo */}
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:h-[4.5rem] sm:px-8">
-          <Link href="/" aria-label="OrçaFácil, página inicial">
+          <Link href="/" aria-label="OrçaSempre, página inicial">
             <Logo />
           </Link>
           <nav className="flex items-center gap-1 sm:gap-2" aria-label="Principal">
@@ -369,7 +369,7 @@ export default function SiteDeVendas() {
         </Secao>
 
         {/* 6. Comparação */}
-        <Secao etiqueta="Comparação" titulo="Papel e WhatsApp x OrçaFácil" fundo="bg-white" centro>
+        <Secao etiqueta="Comparação" titulo="Papel e WhatsApp x OrçaSempre" fundo="bg-white" centro>
           {/* No celular: um cartão por assunto (a tabela não cabe). */}
           <ul className="space-y-4 sm:hidden">
             {COMPARACAO.map(([a, b, c]) => (
@@ -386,7 +386,7 @@ export default function SiteDeVendas() {
                   <p className="flex gap-3 text-base font-semibold leading-relaxed text-slate-900">
                     <Check />
                     <span>
-                      <span className="sr-only">OrçaFácil: </span>
+                      <span className="sr-only">OrçaSempre: </span>
                       {c}
                     </span>
                   </p>
@@ -396,14 +396,14 @@ export default function SiteDeVendas() {
           </ul>
           <div className="mx-auto hidden max-w-4xl overflow-hidden rounded-3xl ring-1 ring-slate-200 sm:block">
             <table className="w-full text-left text-base">
-              <caption className="sr-only">Comparação entre fazer orçamento no papel ou WhatsApp e no OrçaFácil</caption>
+              <caption className="sr-only">Comparação entre fazer orçamento no papel ou WhatsApp e no OrçaSempre</caption>
               <thead>
                 <tr>
                   <th scope="col" className="bg-slate-50 px-6 py-5">
                     <span className="sr-only">Assunto</span>
                   </th>
                   <th scope="col" className="bg-slate-50 px-6 py-5 text-lg font-bold text-slate-600">Papel e WhatsApp</th>
-                  <th scope="col" className="bg-blue-700 px-6 py-5 text-lg font-bold text-white">OrçaFácil</th>
+                  <th scope="col" className="bg-blue-700 px-6 py-5 text-lg font-bold text-white">OrçaSempre</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
@@ -450,7 +450,7 @@ export default function SiteDeVendas() {
               <div className="my-8 h-px bg-slate-200" />
               <div className="flex-1">
                 <ListaCheck itens={[`${GRATIS_LIMITE} orçamentos`, "Agenda, financeiro e catálogo de preços", "Não pede cartão"]} />
-                <p className="mt-5 text-sm leading-relaxed text-slate-500">Os orçamentos levam a marca “Feito com OrçaFácil”.</p>
+                <p className="mt-5 text-sm leading-relaxed text-slate-500">Os orçamentos levam a marca “Feito com OrçaSempre”.</p>
               </div>
               <BotaoCadastro lugar="plano_gratis" texto="Começar grátis" className="mt-10 w-full" />
             </div>
@@ -478,7 +478,7 @@ export default function SiteDeVendas() {
               <div className="flex-1">
                 <ListaCheck
                   claro
-                  itens={["Orçamentos sem limite, a partir do sexto", "Sem a marca “Feito com OrçaFácil” nos novos orçamentos", "Cancela quando quiser, pelo app"]}
+                  itens={["Orçamentos sem limite, a partir do sexto", "Sem a marca “Feito com OrçaSempre” nos novos orçamentos", "Cancela quando quiser, pelo app"]}
                 />
               </div>
               <BotaoCadastro lugar="plano_assinatura" texto="Criar conta e testar grátis" claro className="mt-10 w-full" />
@@ -536,7 +536,7 @@ export default function SiteDeVendas() {
         <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-[1.5fr_1fr_1fr]">
           <div>
             <p className="text-xl font-bold text-white">
-              <span aria-hidden>⚡ </span>Orça<span className="text-amber-400">Fácil</span>
+              <span aria-hidden>⚡ </span>Orça<span className="text-amber-400">Sempre</span>
             </p>
             <p className="mt-3 max-w-xs text-base leading-relaxed">Orçamentos e gestão para eletricistas. Brasília/DF.</p>
           </div>

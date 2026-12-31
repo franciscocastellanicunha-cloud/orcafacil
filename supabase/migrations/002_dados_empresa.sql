@@ -1,5 +1,5 @@
 -- =====================================================================
--- OrçaFácil — Dados da Empresa (aba em /painel/empresa)
+-- OrçaSempre — Dados da Empresa (aba em /painel/empresa)
 -- Como usar: Supabase > SQL Editor > New query > cole tudo > Run.
 -- Pode rodar mais de uma vez sem problema.
 --

@@ -1,5 +1,5 @@
 -- =====================================================================
--- OrçaFácil — Catálogo de referência: 27 serviços (preços de referência para o DF).
+-- OrçaSempre — Catálogo de referência: 27 serviços (preços de referência para o DF).
 -- Como usar: rode DEPOIS do 004_catalogo.sql.
 --   Supabase > SQL Editor > New query > cole tudo > Run.
 -- Pode rodar quantas vezes quiser: atualiza o que existe, cria o que falta (nunca duplica).

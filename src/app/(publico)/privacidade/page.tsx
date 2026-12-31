@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { PaginaDocumento } from "../pagina-documento";
 
-export const metadata = { title: "Política de Privacidade | OrçaFácil" };
+export const metadata = { title: "Política de Privacidade | OrçaSempre" };
 
 export default function Pagina({ searchParams }: PageProps<"/privacidade">) {
   return (

@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { BotaoExcluirOrcamento } from "./botao-excluir";
 import { SeloStatus } from "./selo-status";
 
-export const metadata = { title: "Orçamentos | OrçaFácil" };
+export const metadata = { title: "Orçamentos | OrçaSempre" };
 
 export default function OrcamentosPage() {
   return (

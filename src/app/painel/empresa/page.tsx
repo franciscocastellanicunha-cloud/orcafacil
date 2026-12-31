@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { CabecalhoEmpresa } from "@/components/cabecalho-empresa";
 import { EmpresaForm } from "./empresa-form";
 
-export const metadata = { title: "Dados da Empresa | OrçaFácil" };
+export const metadata = { title: "Dados da Empresa | OrçaSempre" };
 
 export default function DadosEmpresaPage() {
   return (

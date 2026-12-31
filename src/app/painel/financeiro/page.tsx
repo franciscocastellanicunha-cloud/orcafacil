@@ -21,7 +21,7 @@ import { formatarPercentual } from "@/lib/orcamento/pagamento";
 import { createClient } from "@/lib/supabase/server";
 import { AbasFinanceiro, AvisoSemSql } from "./componentes";
 
-export const metadata = { title: "Financeiro | OrçaFácil" };
+export const metadata = { title: "Financeiro | OrçaSempre" };
 
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const nomeMes = (mes: string) => MESES[Number(mes.slice(5, 7)) - 1];
