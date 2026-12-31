@@ -1,3 +1,5 @@
+import { Logo } from "@/components/ui";
+
 // Telas do app desenhadas com as mesmas cores e peças do OrçaSempre.
 // Todos os nomes, telefones e valores são INVENTADOS (exemplo). Nada vem do banco.
 
@@ -10,12 +12,7 @@ function Celular({ children, rotulo }: { children: React.ReactNode; rotulo: stri
     >
       <div className="overflow-hidden rounded-[1.7rem] bg-slate-100">
         <div className="flex items-center justify-between bg-white px-4 pb-2 pt-3" aria-hidden>
-          <span className="flex items-center gap-1.5">
-            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-amber-400 text-xs">⚡</span>
-            <span className="text-sm font-bold text-slate-900">
-              Orça<span className="text-blue-700">Sempre</span>
-            </span>
-          </span>
+          <Logo className="h-[18px] w-auto" />
           <span className="h-1.5 w-10 rounded-full bg-slate-200" />
         </div>
         <div className="h-[430px] space-y-2.5 overflow-hidden p-3 text-[13px] leading-snug" aria-hidden>

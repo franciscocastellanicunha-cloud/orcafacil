@@ -10,6 +10,7 @@ import { buscarFornecedor } from "@/lib/legal/dados";
 import { dataHoraBR } from "@/lib/legal/datas";
 import { formatarDinheiro } from "@/lib/orcamento/calculos";
 import { createClient } from "@/lib/supabase/server";
+import { Logo } from "@/components/ui";
 
 export const metadata = { title: "Comprovante de pagamento | OrçaSempre" };
 
@@ -92,9 +93,7 @@ async function Comprovante({ params }: Pick<PageProps<"/painel/assinatura/pagame
       <article className="space-y-6 rounded-2xl border-t-8 border-blue-700 bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-8 print:rounded-none print:p-0 print:shadow-none print:ring-0">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-2xl font-bold text-slate-900">
-              ⚡ Orça<span className="text-blue-700">Sempre</span>
-            </p>
+            <Logo className="mb-1 h-8 w-auto" />
             <p className="text-sm text-slate-600">{f?.nomeEmpresarial || f?.nomeFantasia || "OrçaSempre"}</p>
             {docFornecedor && <p className="text-sm text-slate-600">{docFornecedor}</p>}
             {f?.endereco && <p className="text-sm text-slate-600">{f.endereco}</p>}

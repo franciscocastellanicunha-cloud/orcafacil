@@ -21,6 +21,7 @@ import { visaoCliente } from "@/lib/orcamento/visao-cliente";
 import { createClient } from "@/lib/supabase/server";
 import { AcoesPdf } from "./acoes-pdf";
 import { BotaoAprovar } from "@/app/painel/financeiro/componentes";
+import { Logo } from "@/components/ui";
 
 export const metadata = { title: "Orçamento | OrçaSempre" };
 
@@ -338,7 +339,9 @@ async function Previa({ params, searchParams }: Pick<PageProps<"/painel/orcament
 
         {comMarca && (
           <p className="border-t border-slate-200 pt-3 text-center text-xs text-slate-600">
-            Feito com <strong className="font-semibold">⚡ OrçaSempre</strong>
+            <span className="inline-flex items-center gap-1.5">
+              Feito com <Logo className="inline-block h-4 w-auto" />
+            </span>
           </p>
         )}
       </article>

@@ -1,19 +1,15 @@
 "use client";
 
+import Image from "next/image";
 import { useFormStatus } from "react-dom";
 import type { InputHTMLAttributes, ReactNode } from "react";
+import marcaBranca from "@/assets/marca/orcasempre-branca.png";
+import marcaVerde from "@/assets/marca/orcasempre-verde.png";
 
-export function Logo() {
-  return (
-    <div className="flex items-center justify-center gap-2">
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400 text-xl font-black text-slate-900">
-        ⚡
-      </span>
-      <span className="text-2xl font-bold tracking-tight text-slate-900">
-        Orça<span className="text-blue-700">Sempre</span>
-      </span>
-    </div>
-  );
+// Logo do OrçaSempre (o raio faz o papel da cedilha). "branca" é para fundo escuro.
+// A altura vem do className (padrão h-9, h-10 em tela maior); a largura acompanha.
+export function Logo({ variante = "verde", className = "h-9 w-auto sm:h-10" }: { variante?: "verde" | "branca"; className?: string }) {
+  return <Image src={variante === "branca" ? marcaBranca : marcaVerde} alt="OrçaSempre" className={className} priority />;
 }
 
 type CampoProps = InputHTMLAttributes<HTMLInputElement> & {

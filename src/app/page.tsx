@@ -535,9 +535,7 @@ export default function SiteDeVendas() {
       <footer className="border-t border-slate-800 bg-slate-900 px-5 py-14 text-slate-400 sm:px-8">
         <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-[1.5fr_1fr_1fr]">
           <div>
-            <p className="text-xl font-bold text-white">
-              <span aria-hidden>⚡ </span>Orça<span className="text-amber-400">Sempre</span>
-            </p>
+            <Logo variante="branca" className="h-8 w-auto" />
             <p className="mt-3 max-w-xs text-base leading-relaxed">Orçamentos e gestão para eletricistas. Brasília/DF.</p>
           </div>
           <nav aria-label="Contato">
