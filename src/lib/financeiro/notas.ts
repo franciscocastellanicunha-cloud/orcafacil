@@ -16,8 +16,8 @@ export const TIPOS_NOTA: Record<string, string> = {
 
 // Unidades de compra de material.
 export const UNIDADES_NOTA = [
-  { valor: "unidade", rotulo: "un" },
-  { valor: "metro", rotulo: "m" },
+  { valor: "unidade", rotulo: "unidade" },
+  { valor: "metro", rotulo: "metro" },
   { valor: "rolo", rotulo: "rolo" },
   { valor: "cartela", rotulo: "cartela" },
 ] as const;

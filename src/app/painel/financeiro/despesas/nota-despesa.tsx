@@ -287,22 +287,32 @@ export function ItensNota({
                   ✕
                 </button>
               </div>
-              <div className="flex items-start gap-2">
-                <div className="w-20 shrink-0">
-                  <CampoNumero rotulo={`Quantidade do item ${n + 1}`} valor={l.quantidade} onMudar={(v) => mudar(l.id, { quantidade: v })} placeholder="Qtd." />
+              {/* Quantidade e unidade numa linha; o preço embaixo, com a largura toda (cabe em qualquer celular). */}
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <span className="mb-1 block text-xs font-medium text-slate-600">Quantidade</span>
+                  <CampoNumero rotulo={`Quantidade do item ${n + 1}`} valor={l.quantidade} onMudar={(v) => mudar(l.id, { quantidade: v })} placeholder="Ex.: 3" />
                 </div>
-                <select
-                  aria-label={`Unidade do item ${n + 1}`}
-                  value={l.unidade}
-                  onChange={(e) => mudar(l.id, { unidade: e.target.value as UnidadeNota })}
-                  className={`${inputBase} w-24 shrink-0 border-slate-300`}
-                >
-                  {UNIDADES_NOTA.map((u) => (
-                    <option key={u.valor} value={u.valor}>
-                      {u.rotulo}
-                    </option>
-                  ))}
-                </select>
+                <div>
+                  <span className="mb-1 block text-xs font-medium text-slate-600">Unidade</span>
+                  <select
+                    aria-label={`Unidade do item ${n + 1}`}
+                    value={l.unidade}
+                    onChange={(e) => mudar(l.id, { unidade: e.target.value as UnidadeNota })}
+                    className={`${inputBase} border-slate-300`}
+                  >
+                    {UNIDADES_NOTA.map((u) => (
+                      <option key={u.valor} value={u.valor}>
+                        {u.rotulo}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div>
+                <span className="mb-1 block text-xs font-medium text-slate-600">
+                  Preço de cada {l.unidade === "metro" ? "metro" : l.unidade === "unidade" ? "unidade" : l.unidade}
+                </span>
                 <CampoNumero rotulo={`Preço de cada do item ${n + 1}`} prefixo="R$" valor={l.preco} onMudar={(v) => mudar(l.id, { preco: v })} />
               </div>
               {sub !== null && <p className="text-right text-xs text-slate-600">Total do item: {formatarDinheiro(sub)}</p>}
