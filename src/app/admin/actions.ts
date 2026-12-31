@@ -172,11 +172,15 @@ export async function excluirContaDoPedido(id: string, confirmacao: string): Pro
     return { ok: false, mensagem: e instanceof Error ? e.message : "Falta a chave secreta do Supabase." };
   }
 
-  // Arquivos do usuário (logo e apresentação), que ficam fora do banco.
-  for (const pasta of ["logos", "apresentacoes"]) {
-    const { data: arquivos } = await admin.storage.from(pasta).list(usuarioId, { limit: 100 });
-    const caminhos = (arquivos ?? []).map((a) => `${usuarioId}/${a.name}`);
-    if (caminhos.length) await admin.storage.from(pasta).remove(caminhos);
+  // Arquivos do usuário (logo, apresentação e notas fiscais), que ficam fora do banco.
+  for (const pasta of ["logos", "apresentacoes", "notas"]) {
+    for (let volta = 0; volta < 100; volta++) {
+      const { data: arquivos } = await admin.storage.from(pasta).list(usuarioId, { limit: 100 });
+      const caminhos = (arquivos ?? []).map((a) => `${usuarioId}/${a.name}`);
+      if (!caminhos.length) break;
+      const { error: erroRemocao } = await admin.storage.from(pasta).remove(caminhos);
+      if (erroRemocao) break;
+    }
   }
 
   const { error } = await admin.auth.admin.deleteUser(usuarioId);

@@ -8,9 +8,20 @@ import type { ObraAprovada } from "@/lib/financeiro/dados";
 import { CATEGORIAS_DESPESA, categoriaDespesa, resumoAjudantes, type CategoriaDespesa, type Despesa } from "@/lib/financeiro/financeiro";
 import { dinheiroParaCampo, formatarDinheiro, lerDinheiro } from "@/lib/orcamento/calculos";
 import { formatarData } from "@/lib/orcamento/dados";
-import { excluirDespesa, marcarDespesa, salvarDespesa } from "../actions";
+import type { DadosNotas } from "@/lib/financeiro/notas-dados";
+import { somaItensNota, type ItemNota } from "@/lib/financeiro/notas";
+import { enviarNotaDespesa, excluirDespesa, marcarDespesa, removerNotaDespesa, salvarDespesa } from "../actions";
+import { AnexoNota, ItensNota, lerItens, linhaDeItem, prepararArquivoNota, type LinhaItem, type SugestaoMaterial } from "./nota-despesa";
 
-type Props = { despesas: Despesa[]; obras: ObraAprovada[]; hoje: string; abrirNova: boolean; obraInicial: string | null };
+type Props = {
+  despesas: Despesa[];
+  obras: ObraAprovada[];
+  hoje: string;
+  abrirNova: boolean;
+  obraInicial: string | null;
+  notas: DadosNotas;
+  sugestoesMateriais: SugestaoMaterial[];
+};
 
 const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 const nomeMes = (mes: string) => `${MESES[Number(mes.slice(5, 7)) - 1]} de ${mes.slice(0, 4)}`;
@@ -20,11 +31,12 @@ export function Despesas(props: Props) {
   return <Tela key={bfcacheId} {...props} />;
 }
 
-function Tela({ despesas, obras, hoje, abrirNova, obraInicial }: Props) {
+function Tela({ despesas, obras, hoje, abrirNova, obraInicial, notas, sugestoesMateriais }: Props) {
   const router = useRouter();
   const [editando, setEditando] = useState<Despesa | "nova" | null>(abrirNova || obraInicial ? "nova" : null);
   const [ocupado, iniciar] = useTransition();
   const [erro, setErro] = useState("");
+  const [aviso, setAviso] = useState("");
 
   const nomeObra = (id: string | null) => (id ? obras.find((o) => o.id === id)?.clienteNome || "Obra" : null);
   const aPagar = despesas.filter((d) => !d.pago).sort((a, b) => (a.vencimento ?? "9999").localeCompare(b.vencimento ?? "9999"));
@@ -54,15 +66,25 @@ function Tela({ despesas, obras, hoje, abrirNova, obraInicial }: Props) {
 
   const linha = (d: Despesa, acao?: { rotulo: string; onClick: () => void }) => {
     const cat = categoriaDespesa(d.categoria);
+    const extras = notas.porDespesa[d.id];
     return (
       <li key={d.id} className="flex items-center gap-3 py-2">
         <span className="text-xl" aria-hidden>
           {cat.icone}
         </span>
         <button type="button" onClick={() => setEditando(d)} className="min-w-0 flex-1 text-left">
-          <span className="block truncate font-medium text-slate-900">{d.descricao || cat.rotulo}</span>
+          <span className="block truncate font-medium text-slate-900">
+            {extras?.notaArquivo && (
+              <span aria-label="Com nota fiscal" title="Com nota fiscal">
+                🧾{" "}
+              </span>
+            )}
+            {d.descricao || (extras?.loja ? `${cat.rotulo} · ${extras.loja}` : cat.rotulo)}
+          </span>
           <span className="block truncate text-xs text-slate-600">
             {formatarData(d.data)} · {cat.rotulo}
+            {d.descricao && extras?.loja && ` · ${extras.loja}`}
+            {extras && extras.itens.length > 0 && ` · ${extras.itens.length} ${extras.itens.length === 1 ? "material" : "materiais"}`}
             {d.ajudante && ` · ${d.ajudante}`}
             {nomeObra(d.orcamentoId) && ` · Obra: ${nomeObra(d.orcamentoId)}`}
             {!d.pago && d.vencimento && ` · vence ${formatarData(d.vencimento)}`}
@@ -87,16 +109,24 @@ function Tela({ despesas, obras, hoje, abrirNova, obraInicial }: Props) {
           hoje={hoje}
           obraInicial={obraInicial}
           nomesAjudantes={nomesAjudantes}
+          notas={notas}
+          sugestoesMateriais={sugestoesMateriais}
+          onAviso={(m, ehErro) => (ehErro ? setErro(m) : (setAviso(m), setErro("")))}
           onFechar={() => setEditando(null)}
           onApagar={editando !== "nova" ? () => { apagar(editando); setEditando(null); } : undefined}
         />
       ) : (
-        <button type="button" onClick={() => setEditando("nova")} className="min-h-14 w-full rounded-xl bg-blue-700 font-semibold text-white hover:bg-blue-800">
+        <button type="button" onClick={() => (setEditando("nova"), setAviso(""))} className="min-h-14 w-full rounded-xl bg-blue-700 font-semibold text-white hover:bg-blue-800">
           + Nova despesa
         </button>
       )}
 
       {erro && <p role="alert" className="text-sm text-red-700">{erro}</p>}
+      {aviso && !editando && (
+        <p role="status" className="rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-800 ring-1 ring-green-200">
+          {aviso}
+        </p>
+      )}
 
       {aPagar.length > 0 && (
         <section className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
@@ -153,6 +183,9 @@ function FormDespesa({
   hoje,
   obraInicial,
   nomesAjudantes,
+  notas,
+  sugestoesMateriais,
+  onAviso,
   onFechar,
   onApagar,
 }: {
@@ -161,6 +194,9 @@ function FormDespesa({
   hoje: string;
   obraInicial: string | null;
   nomesAjudantes: string[];
+  notas: DadosNotas;
+  sugestoesMateriais: SugestaoMaterial[];
+  onAviso: (mensagem: string, ehErro: boolean) => void;
   onFechar: () => void;
   onApagar?: () => void;
 }) {
@@ -174,15 +210,39 @@ function FormDespesa({
   const [naoPaguei, setNaoPaguei] = useState(inicial ? !inicial.pago : false);
   const [vencimento, setVencimento] = useState(inicial?.vencimento ?? "");
   const [doBolso, setDoBolso] = useState(inicial?.doBolso ?? false);
+  const extras = inicial ? notas.porDespesa[inicial.id] : undefined;
+  const [loja, setLoja] = useState(extras?.loja ?? "");
+  const [linhas, setLinhas] = useState<LinhaItem[]>(() => (extras?.itens ?? []).map((i, n) => linhaDeItem(i, n + 1)));
+  const [atualizarPrecos, setAtualizarPrecos] = useState(true);
+  const [arquivoNovo, setArquivoNovo] = useState<File | null>(null);
+  const [removerNota, setRemoverNota] = useState(false);
   const [erro, setErro] = useState("");
   const [ocupado, iniciar] = useTransition();
+  const ehMaterial = categoria === "material";
+  const valorAtual = (() => {
+    const v = lerDinheiro(valorTexto);
+    return v.ok ? v.valor : null;
+  })();
 
   function salvar() {
-    const l = lerDinheiro(valorTexto);
     if (!categoria) return setErro("Escolha a categoria.");
+    const lidos = ehMaterial && notas.disponivel ? lerItens(linhas) : { ok: true as const, itens: [] as ItemNota[] };
+    if (!lidos.ok) return setErro(lidos.erro);
+    // Sem valor digitado, mas com materiais: o valor é a soma deles.
+    let l = lerDinheiro(valorTexto);
+    if (l.ok && !l.valor && lidos.itens.length) l = { ok: true, valor: somaItensNota(lidos.itens) };
     if (!l.ok || !l.valor) return setErro(l.ok ? "Informe o valor." : l.erro);
     if (!data) return setErro("Informe a data.");
     iniciar(async () => {
+      // Prepara a foto antes de salvar: se ela não servir, nada é salvo.
+      let arquivo: File | null = null;
+      if (arquivoNovo && notas.disponivel) {
+        try {
+          arquivo = await prepararArquivoNota(arquivoNovo);
+        } catch (e) {
+          return setErro(e instanceof Error ? e.message : "Não foi possível ler a foto.");
+        }
+      }
       const r = await salvarDespesa({
         id: inicial?.id ?? null,
         data,
@@ -195,11 +255,27 @@ function FormDespesa({
         vencimento: naoPaguei ? vencimento || null : null,
         doBolso,
         reembolsado: inicial?.reembolsado ?? false,
+        ...(notas.disponivel ? { nota: { loja, itens: lidos.itens, atualizarPrecos } } : {}),
       });
-      if (r.ok) {
-        onFechar();
-        router.refresh();
-      } else setErro(r.mensagem);
+      if (!r.ok || !r.id) return setErro(r.ok ? "Não foi possível salvar a despesa." : r.mensagem);
+
+      // A despesa já está salva: problema com a nota vira aviso, e o formulário fecha.
+      let mensagem = r.mensagem ?? "Despesa salva!";
+      let ehErro = false;
+      if (arquivo) {
+        const dados = new FormData();
+        dados.set("id", r.id);
+        dados.set("arquivo", arquivo);
+        const n = await enviarNotaDespesa(dados).catch(() => ({ ok: false as const, mensagem: "a foto é grande demais ou a internet caiu." }));
+        if (n.ok) mensagem = `${mensagem} Nota anexada.`;
+        else [mensagem, ehErro] = [`Despesa salva, mas a nota não foi enviada: ${n.mensagem} Abra a despesa e tente de novo.`, true];
+      } else if (removerNota && extras?.notaArquivo) {
+        const n = await removerNotaDespesa(r.id);
+        if (!n.ok) [mensagem, ehErro] = [`Despesa salva, mas a nota não foi removida: ${n.mensagem}`, true];
+      }
+      onAviso(mensagem, ehErro);
+      onFechar();
+      router.refresh();
     });
   }
 
@@ -275,6 +351,43 @@ function FormDespesa({
         <Interruptor ligado={doBolso} onMudar={setDoBolso} dica="O cliente ainda vai te devolver esse dinheiro.">
           Paguei do meu bolso
         </Interruptor>
+      )}
+
+      {categoria !== "retirada" &&
+        (notas.disponivel ? (
+          <AnexoNota
+            despesaId={inicial?.id ?? null}
+            arquivoAtual={extras?.notaArquivo ?? null}
+            novo={arquivoNovo}
+            onNovo={setArquivoNovo}
+            remover={removerNota}
+            onRemover={setRemoverNota}
+          />
+        ) : (
+          <p className="text-xs text-slate-600">Para anexar a nota fiscal, rode o arquivo 013_notas_fiscais.sql no Supabase.</p>
+        ))}
+
+      {ehMaterial && notas.disponivel && (
+        <>
+          <label className="block">
+            <span className="mb-1 block text-sm font-medium text-slate-700">Loja (opcional)</span>
+            <input value={loja} onChange={(e) => setLoja(e.target.value)} list="lojas-conhecidas" maxLength={120} placeholder="Ex.: Elétrica Central" className={`${inputBase} border-slate-300`} />
+            <datalist id="lojas-conhecidas">
+              {notas.lojas.map((n) => (
+                <option key={n} value={n} />
+              ))}
+            </datalist>
+          </label>
+          <ItensNota
+            linhas={linhas}
+            onMudar={setLinhas}
+            sugestoes={sugestoesMateriais}
+            valorDespesa={valorAtual}
+            onUsarSoma={(c) => setValorTexto(dinheiroParaCampo(c))}
+            atualizarPrecos={atualizarPrecos}
+            onAtualizarPrecos={setAtualizarPrecos}
+          />
+        </>
       )}
 
       <div>

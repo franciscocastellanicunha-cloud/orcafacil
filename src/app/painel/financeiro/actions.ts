@@ -5,11 +5,22 @@ import { hojeEmBrasilia } from "@/lib/agenda/datas";
 import { VALOR_MAX_CENTAVOS } from "@/lib/orcamento/calculos";
 import { PERCENTUAL_MAX } from "@/lib/orcamento/pagamento";
 import { ehCategoriaDespesa, ehFormaRecebimento, taxaDaMaquininha, type CategoriaDespesa, type FormaRecebimento } from "@/lib/financeiro/financeiro";
+import {
+  BUCKET_NOTAS,
+  TAMANHO_MAX_NOTA,
+  TIPOS_NOTA,
+  caminhoNotaDoUsuario,
+  conferirItensNota,
+  itensParaBanco,
+  precosDaNota,
+  type ItemNota,
+} from "@/lib/financeiro/notas";
 import { createClient } from "@/lib/supabase/server";
 
 export type Resultado = { ok: true; mensagem?: string; id?: string } | { ok: false; mensagem: string };
 
 const SEM_SQL = "Rode o arquivo 008_financeiro.sql no Supabase para liberar o financeiro.";
+const SEM_SQL_NOTAS = "Rode o arquivo 013_notas_fiscais.sql no Supabase para liberar as notas fiscais.";
 const ehId = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v);
 const ehData = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v));
 const inteiroEntre = (v: unknown, min: number, max: number): v is number =>
@@ -144,6 +155,8 @@ export type DespesaEntrada = {
   vencimento: string | null;
   doBolso: boolean;
   reembolsado: boolean;
+  // Notas fiscais (013). Sem isso, a despesa é salva como antes.
+  nota?: { loja: string; itens: ItemNota[]; atualizarPrecos: boolean };
 };
 
 export async function salvarDespesa(d: DespesaEntrada): Promise<Resultado> {
@@ -160,6 +173,12 @@ export async function salvarDespesa(d: DespesaEntrada): Promise<Resultado> {
   if (typeof d.pago !== "boolean" || typeof d.doBolso !== "boolean" || typeof d.reembolsado !== "boolean") return { ok: false, mensagem: "Dados inválidos." };
   if (d.vencimento !== null && !ehData(d.vencimento)) return { ok: false, mensagem: "Vencimento inválido." };
   if (d.categoria === "ajudante" && !d.ajudante.trim()) return { ok: false, mensagem: "Informe o nome do ajudante." };
+  if (d.nota !== undefined) {
+    if (typeof d.nota !== "object" || d.nota === null || typeof d.nota.atualizarPrecos !== "boolean") return { ok: false, mensagem: "Dados inválidos." };
+    if (typeof d.nota.loja !== "string" || d.nota.loja.length > 120) return { ok: false, mensagem: "Nome da loja longo demais." };
+    const problema = conferirItensNota(d.nota.itens);
+    if (problema) return { ok: false, mensagem: problema };
+  }
 
   const linha = {
     usuario_id: user.id,
@@ -174,12 +193,130 @@ export async function salvarDespesa(d: DespesaEntrada): Promise<Resultado> {
     do_bolso: d.categoria === "material" ? d.doBolso : false,
     reembolsado: d.categoria === "material" && d.doBolso ? d.reembolsado : false,
   };
-  const { error } = d.id
-    ? await supabase.from("despesas").update(linha).eq("id", d.id).eq("usuario_id", user.id)
-    : await supabase.from("despesas").insert(linha);
-  if (error) return falha(error, "Não foi possível salvar a despesa.");
+  const salvo = d.id
+    ? await supabase.from("despesas").update(linha).eq("id", d.id).eq("usuario_id", user.id).select("id").single()
+    : await supabase.from("despesas").insert(linha).select("id").single();
+  if (salvo.error || !salvo.data) return falha(salvo.error ?? { message: "sem retorno" }, "Não foi possível salvar a despesa.");
+  const id: string = salvo.data.id;
+
+  let aviso: string | undefined;
+  if (d.nota) aviso = await salvarDadosDaNota(supabase, user.id, id, d.categoria, d.nota);
   atualizar();
-  return { ok: true, mensagem: d.id ? "Despesa atualizada." : "Despesa registrada!" };
+  return { ok: true, id, mensagem: aviso ?? (d.id ? "Despesa atualizada." : "Despesa registrada!") };
+}
+
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+// Loja, itens da nota e preços de material. A despesa já está salva: um problema aqui vira só um aviso.
+async function salvarDadosDaNota(
+  supabase: Supabase,
+  usuarioId: string,
+  despesaId: string,
+  categoria: CategoriaDespesa,
+  nota: NonNullable<DespesaEntrada["nota"]>,
+): Promise<string | undefined> {
+  const ehMaterial = categoria === "material";
+  const itens = ehMaterial ? nota.itens : [];
+
+  const loja = await supabase.from("despesas").update({ loja: ehMaterial ? nota.loja.trim() : "" }).eq("id", despesaId).eq("usuario_id", usuarioId);
+  if (loja.error) {
+    console.error("Erro ao salvar a loja:", loja.error.message);
+    return nota.loja.trim() || nota.itens.length ? `Despesa salva, mas sem loja e itens. ${SEM_SQL_NOTAS}` : undefined;
+  }
+
+  const r = await supabase.rpc("salvar_itens_despesa", { p_despesa: despesaId, p_itens: itensParaBanco(itens) });
+  if (r.error) {
+    console.error("Erro ao salvar os itens da nota:", r.error.message);
+    return "Despesa salva, mas os itens da nota não foram salvos. Tente de novo.";
+  }
+
+  if (ehMaterial && nota.atualizarPrecos) {
+    const precos = precosDaNota(itens);
+    if (precos.length) {
+      const agora = new Date().toISOString();
+      const p = await supabase.from("precos_materiais").upsert(
+        precos.map((x) => ({ usuario_id: usuarioId, material: x.chave, nome: x.nome, unidade: x.unidade, preco_centavos: x.precoCentavos, atualizado_em: agora })),
+        { onConflict: "usuario_id,material" },
+      );
+      if (p.error) {
+        console.error("Erro ao atualizar preços de material:", p.error.message);
+        return "Despesa salva, mas os seus preços de material não foram atualizados.";
+      }
+      revalidatePath("/painel/precos");
+      return `Despesa salva! ${precos.length} ${precos.length === 1 ? "preço de material atualizado" : "preços de material atualizados"}.`;
+    }
+  }
+  return undefined;
+}
+
+// ---------- Nota fiscal (foto ou PDF) ----------
+
+export async function enviarNotaDespesa(formData: FormData): Promise<Resultado> {
+  const { supabase, user } = await usuarioLogado();
+  if (!user) return { ok: false, mensagem: "Sua sessão expirou. Entre de novo." };
+  const id = formData.get("id");
+  const arquivo = formData.get("arquivo");
+  if (!ehId(id)) return { ok: false, mensagem: "Despesa inválida." };
+  if (!(arquivo instanceof File) || arquivo.size === 0) return { ok: false, mensagem: "Escolha a foto ou o PDF da nota." };
+  const ext = TIPOS_NOTA[arquivo.type];
+  if (!ext) return { ok: false, mensagem: "A nota precisa ser foto (JPG, PNG ou WEBP) ou PDF." };
+  if (arquivo.size > TAMANHO_MAX_NOTA) return { ok: false, mensagem: "A nota pode ter no máximo 5 MB." };
+
+  const atual = await supabase.from("despesas").select("nota_arquivo").eq("id", id).eq("usuario_id", user.id).maybeSingle();
+  if (atual.error) return falhaNota(atual.error, "Não foi possível enviar a nota.");
+  if (!atual.data) return { ok: false, mensagem: "Despesa não encontrada." };
+
+  const caminho = `${user.id}/${id}-${Date.now()}.${ext}`;
+  const envio = await supabase.storage.from(BUCKET_NOTAS).upload(caminho, arquivo, { contentType: arquivo.type, upsert: false });
+  if (envio.error) {
+    console.error("Erro ao enviar nota:", envio.error.message);
+    return { ok: false, mensagem: "Não foi possível enviar a nota. Tente de novo." };
+  }
+  const { error } = await supabase.from("despesas").update({ nota_arquivo: caminho }).eq("id", id).eq("usuario_id", user.id);
+  if (error) {
+    await supabase.storage.from(BUCKET_NOTAS).remove([caminho]);
+    return falhaNota(error, "Não foi possível guardar a nota.");
+  }
+  const antiga: unknown = atual.data.nota_arquivo;
+  if (caminhoNotaDoUsuario(antiga, user.id)) await supabase.storage.from(BUCKET_NOTAS).remove([antiga]);
+  atualizar();
+  return { ok: true, mensagem: "Nota anexada!" };
+}
+
+export async function removerNotaDespesa(id: string): Promise<Resultado> {
+  const { supabase, user } = await usuarioLogado();
+  if (!user) return { ok: false, mensagem: "Sua sessão expirou. Entre de novo." };
+  if (!ehId(id)) return { ok: false, mensagem: "Despesa inválida." };
+  const atual = await supabase.from("despesas").select("nota_arquivo").eq("id", id).eq("usuario_id", user.id).maybeSingle();
+  if (atual.error) return falhaNota(atual.error, "Não foi possível remover a nota.");
+  const { error } = await supabase.from("despesas").update({ nota_arquivo: null }).eq("id", id).eq("usuario_id", user.id);
+  if (error) return falhaNota(error, "Não foi possível remover a nota.");
+  const antiga: unknown = atual.data?.nota_arquivo;
+  if (caminhoNotaDoUsuario(antiga, user.id)) await supabase.storage.from(BUCKET_NOTAS).remove([antiga]);
+  atualizar();
+  return { ok: true };
+}
+
+// Link temporário (10 minutos) para abrir a nota, que fica numa pasta privada.
+export async function linkNotaDespesa(id: string): Promise<{ ok: true; url: string } | { ok: false; mensagem: string }> {
+  const { supabase, user } = await usuarioLogado();
+  if (!user) return { ok: false, mensagem: "Sua sessão expirou. Entre de novo." };
+  if (!ehId(id)) return { ok: false, mensagem: "Despesa inválida." };
+  const { data } = await supabase.from("despesas").select("nota_arquivo").eq("id", id).eq("usuario_id", user.id).maybeSingle();
+  const caminho: unknown = data?.nota_arquivo;
+  if (!caminhoNotaDoUsuario(caminho, user.id)) return { ok: false, mensagem: "Esta despesa não tem nota anexada." };
+  const link = await supabase.storage.from(BUCKET_NOTAS).createSignedUrl(caminho, 600);
+  if (link.error || !link.data) {
+    console.error("Erro ao gerar link da nota:", link.error?.message);
+    return { ok: false, mensagem: "Não foi possível abrir a nota. Tente de novo." };
+  }
+  return { ok: true, url: link.data.signedUrl };
+}
+
+function falhaNota(error: { code?: string; message: string }, padrao: string): Resultado {
+  console.error(padrao, error.message);
+  if (error.code === "42703" || error.code === "PGRST204") return { ok: false, mensagem: SEM_SQL_NOTAS };
+  return { ok: false, mensagem: padrao };
 }
 
 export async function marcarDespesa(id: string, campo: "pago" | "reembolsado"): Promise<Resultado> {
@@ -198,8 +335,12 @@ export async function excluirDespesa(id: string): Promise<Resultado> {
   const { supabase, user } = await usuarioLogado();
   if (!user) return { ok: false, mensagem: "Sua sessão expirou. Entre de novo." };
   if (!ehId(id)) return { ok: false, mensagem: "Despesa inválida." };
+  // Arquivo da nota (se o 013 já rodou): apaga junto com a despesa.
+  const nota = await supabase.from("despesas").select("nota_arquivo").eq("id", id).eq("usuario_id", user.id).maybeSingle();
   const { error } = await supabase.from("despesas").delete().eq("id", id).eq("usuario_id", user.id);
   if (error) return falha(error, "Não foi possível apagar.");
+  const arquivo: unknown = nota.error ? null : nota.data?.nota_arquivo;
+  if (caminhoNotaDoUsuario(arquivo, user.id)) await supabase.storage.from(BUCKET_NOTAS).remove([arquivo]);
   atualizar();
   return { ok: true };
 }
