@@ -23,7 +23,9 @@ function texto(formData: FormData, campo: string) {
 }
 
 // Traduz os erros do Supabase (que vêm em inglês) para mensagens claras.
-function traduzirErro(erro: { code?: string; message: string }) {
+function traduzirErro(erro: { code?: string; message: string; status?: number }) {
+  // 429 = bloqueio temporário por excesso de tentativas (às vezes vem sem código).
+  if (erro.status === 429) return "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.";
   switch (erro.code) {
     case "invalid_credentials":
       return "E-mail ou senha incorretos.";
